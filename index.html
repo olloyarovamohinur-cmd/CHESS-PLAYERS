@@ -1,70 +1,149 @@
 <!doctype html>
-<!-- Video Studio checkout build -->
 <html lang="uz">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Video Studio</title>
+<meta name="theme-color" content="#f7f7fc">
+<title>Video Studio — Creative Workspace</title>
+<link rel="stylesheet" href="https://pay.payme.uz/future/checkout-vue/checkout.css">
 <style>
-:root{color-scheme:dark;--bg:#0c1020;--panel:#171d31;--line:#303a56;--muted:#aeb8d0;--accent:#b59bff;--accentText:#171126;--success:#9ce6b5}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2b244b 0%,var(--bg) 58%);color:#f7f6ff;font:16px/1.55 system-ui,Arial,sans-serif}
-main{max-width:1080px;margin:auto;padding:25px 18px 60px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px}.brand{font-weight:850;letter-spacing:3px;color:#e6ddff}.subtle{font-size:12px;color:var(--muted)}
-.hero{padding:38px 0 18px}.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:var(--accent)}h1{font-size:clamp(34px,6vw,58px);letter-spacing:-1.5px;line-height:1.08;margin:8px 0 12px}h2{margin:0 0 10px;font-size:23px}p{color:var(--muted);margin:8px 0 17px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px;margin:22px 0}.card{background:linear-gradient(145deg,#1b2239,#141a2c);border:1px solid var(--line);border-radius:18px;padding:21px;box-shadow:0 12px 30px #0002}.tariff{min-height:220px;display:flex;flex-direction:column}.period{font-size:21px;font-weight:800}.price{font-size:30px;font-weight:900;margin:10px 0 16px;display:flex;flex-direction:column;gap:2px}.old-price{font-size:14px;color:#858da5;text-decoration:line-through;font-weight:500}.muted{font-size:13px;color:var(--muted)}
-button{border:0;border-radius:11px;padding:12px 17px;background:var(--accent);color:var(--accentText);font:inherit;font-weight:800;cursor:pointer}button:hover{filter:brightness(1.08)}button:disabled{opacity:.45;cursor:not-allowed}.paybtn{width:100%;margin-top:auto}.secondary{background:#313b56;color:#f5f2ff}
-input,textarea,select{width:100%;display:block;background:#0e1527;color:white;border:1px solid #414d6b;border-radius:10px;padding:13px;font:inherit;margin:7px 0 13px}label{display:block;margin-top:13px;color:#e4e7f2;font-size:14px}
-.methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:15px 0}.method{border:1px solid #3d4865;background:#11182a;border-radius:12px;padding:13px;display:flex;gap:10px;align-items:center;min-height:62px}.method input{width:auto;margin:0;accent-color:#b59bff}.method strong{display:block;font-size:14px}.method small{display:block;color:var(--muted);font-size:11px}
-.notice{background:#25213a;border:1px solid #4c426b;color:#e9e2ff;padding:14px;border-radius:12px;font-size:13px}.success{color:var(--success)}.error{color:#ffb1b1}.row{display:flex;gap:12px;align-items:center}.row>*{flex:1}.summary{display:flex;justify-content:space-between;gap:15px;padding:8px 0;color:var(--muted)}.grand{border-top:1px solid var(--line);margin-top:10px;padding-top:14px}.grand strong{font-size:28px;color:white}
-#promoMessage,#paymentMessage{min-height:22px;font-size:13px}.promo{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}.promo .row{align-items:stretch}.promo input{margin:0}.promo button{white-space:nowrap}
-[hidden]{display:none!important}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0e1527;border-radius:12px;padding:14px;min-height:40px}canvas,video{width:100%;max-width:760px;border-radius:12px;margin:14px 0}a{color:#dfd2ff}.foot{font-size:12px;color:#7f8aa5;margin-top:32px}
-@media(max-width:580px){main{padding:17px 13px 40px}.hero{padding-top:28px}.row{display:block}.row button{width:100%;margin-top:8px}.card{padding:17px}.promo .row{display:grid;grid-template-columns:1fr auto}}
+:root{--ink:#19172b;--muted:#77768c;--line:#e8e7f1;--purple:#7359f6;--pink:#ec64b7;--cyan:#5bcae8;--mint:#c9f4e8;--paper:#fbfaff;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(135deg,#f7f8ff 0%,#fff8fc 54%,#f7fffe 100%);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
+.shell{max-width:1180px;margin:auto;padding:22px 26px 64px}
+.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eae8f2}
+.brand{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:900;letter-spacing:1.8px}
+.brand-mark{width:32px;height:32px;border-radius:11px;background:linear-gradient(140deg,#8065ff,#f070be 64%,#ffb36b);box-shadow:0 5px 14px #8b69ec42;display:grid;place-items:center;color:white;font-weight:900}
+.top-right{font-size:12px;color:#85839a;font-weight:650;letter-spacing:.3px}
+.hero{position:relative;overflow:hidden;margin:30px 0 38px;padding:42px 44px 38px;border:1px solid #e9e4fa;border-radius:28px;background:linear-gradient(112deg,#eeeaff 0%,#fff0f8 55%,#eafffb 100%);box-shadow:0 16px 45px #5540a50c}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:999px;filter:blur(1px);pointer-events:none}
+.hero:before{width:260px;height:260px;right:8%;top:-160px;background:#c4b6ff80}
+.hero:after{width:200px;height:200px;right:-50px;bottom:-150px;background:#ffb5dd90}
+.hero-copy{position:relative;z-index:1;max-width:740px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#7359c8;font-size:11px;font-weight:850;letter-spacing:1.8px;text-transform:uppercase}
+.eyebrow:before{content:"";width:19px;height:2px;border-radius:2px;background:linear-gradient(90deg,#785eff,#ed69b3)}
+h1{font-size:clamp(36px,5vw,60px);line-height:1.06;letter-spacing:-2.3px;margin:15px 0 12px;font-weight:850}
+.hero p{font-size:16px;max-width:580px;color:#65627d;margin:0}
+.hero-pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:23px}
+.pill{padding:7px 12px;border-radius:999px;background:#ffffffb8;border:1px solid #ffffff;color:#65607e;font-size:12px;font-weight:700}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 16px}
+.section-head h2{font-size:22px;letter-spacing:-.5px;margin:0;font-weight:830}
+.section-head p{margin:0;color:var(--muted);font-size:13px}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:19px;box-shadow:0 10px 30px #29204d08}
+.plan{min-height:215px;padding:21px;display:flex;flex-direction:column;position:relative;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.plan:hover{transform:translateY(-3px);box-shadow:0 16px 34px #54409d12;border-color:#d6cff8}
+.plan-name{font-weight:800;font-size:17px}
+.plan-desc{color:#87859a;font-size:12px;margin-top:4px}
+.price{font-size:29px;font-weight:900;letter-spacing:-1px;margin:18px 0 17px;line-height:1.1}
+.price-old{font-size:12px;color:#a09db0;text-decoration:line-through;display:block;letter-spacing:0;font-weight:600;margin-bottom:5px}
+.price-now{display:block}
+.buy{width:100%;margin-top:auto;padding:12px 15px;border-radius:11px;background:#f2efff;color:#604be1;font-weight:800;transition:all .16s ease}
+.buy:hover{background:#e9e3ff}
+.plan:nth-child(3) .buy{background:linear-gradient(100deg,#7258f3,#9e70f4);color:white;box-shadow:0 7px 16px #805cf333}
+.promo-card{margin-top:17px;padding:19px 22px;display:grid;grid-template-columns:1fr minmax(300px,470px);align-items:center;gap:22px;background:linear-gradient(100deg,#fff 0%,#faf8ff 100%)}
+.promo-title{font-size:16px;font-weight:820}.promo-sub{color:#89869b;font-size:12px;margin-top:3px}
+.promo-input{display:flex;gap:9px}
+input{width:100%;background:#fbfaff;border:1px solid #e6e3f0;border-radius:10px;padding:12px 14px;outline:none;color:var(--ink);min-width:0}
+input:focus,textarea:focus,select:focus{border-color:#a89af8;box-shadow:0 0 0 3px #9580ff18}
+.promo-input button,.action-primary{background:linear-gradient(105deg,#7459f6,#9b6df3 60%,#db68ba);color:white;padding:0 19px;border-radius:10px;font-weight:800;white-space:nowrap;box-shadow:0 7px 17px #8566db2b}
+#planPromoMessage{min-height:17px;font-size:12px;margin:6px 0 0;color:#77768c}
+.success{color:#169b73!important}.error{color:#cb496e!important}
+#checkoutScreen{max-width:780px;margin:0 auto}
+.back{border:0;background:transparent;color:#77748e;font-weight:750;padding:8px 0;margin-bottom:12px}
+.checkout-card{padding:25px}
+.checkout-title{font-size:30px;line-height:1.1;letter-spacing:-1px;margin:5px 0 6px;font-weight:850}
+.checkout-meta{color:var(--muted);margin:0 0 22px}
+.summary{padding:15px 16px;border:1px solid #ece9f5;border-radius:14px;background:#faf9ff;margin-bottom:18px}
+.summary-line{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:5px 0;color:#77748a;font-size:13px}
+.summary-line strong{color:#27243a;font-size:15px}
+.summary-line.total{border-top:1px solid #e8e4f3;margin-top:7px;padding-top:12px}
+.summary-line.total strong{font-size:25px;letter-spacing:-.7px}
+.secure-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 12px}
+.secure-label{font-weight:800;font-size:15px}
+.card-logos{display:flex;align-items:center;gap:7px}
+.card-logo{border:1px solid #e8e6ef;background:#fff;border-radius:6px;padding:4px 7px;color:#37334b;font-size:10px;font-weight:900;letter-spacing:-.2px}
+.payme-box{padding:15px;border:1px solid #e9e6f1;border-radius:16px;background:#fff;min-height:110px}
+#payme-checkout{min-height:80px}
+#paymentMessage{font-size:12px;color:#77748a;min-height:18px;margin:10px 1px 0}
+.hidden{display:none!important}
+.studio-card{padding:24px}
+label.field{display:block;font-size:13px;color:#4f4c64;font-weight:750;margin:14px 0}
+textarea,select{width:100%;background:#fbfaff;border:1px solid #e6e3f0;border-radius:10px;padding:12px 14px;color:var(--ink);outline:none}
+textarea{min-height:120px;resize:vertical}
+.studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.studio-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.studio-buttons button{padding:12px 18px;border-radius:10px;font-weight:800}
+.secondary{background:#f0edfa;color:#6252bb}
+#output{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f4fc;border-radius:12px;padding:14px;color:#3c3853;min-height:44px;margin-top:15px}
+canvas,video{width:100%;max-width:760px;border-radius:12px;margin:15px 0}
+a{color:#7259e9;font-weight:750}
+.footer{margin-top:38px;border-top:1px solid #eae8f2;padding-top:16px;color:#a09db0;font-size:11px;display:flex;justify-content:space-between}
+@media(max-width:900px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:35px 29px}.promo-card{grid-template-columns:1fr}}
+@media(max-width:560px){.shell{padding:12px 13px 40px}.top-right{font-size:10px}.hero{margin:18px 0 27px;padding:29px 22px;border-radius:21px}h1{letter-spacing:-1.4px}.plans{grid-template-columns:1fr 1fr;gap:9px}.plan{padding:14px;min-height:195px}.price{font-size:22px}.plan-name{font-size:15px}.promo-card{padding:16px}.promo-input{display:grid;grid-template-columns:1fr auto}.checkout-card{padding:17px}.checkout-title{font-size:26px}.studio-grid{grid-template-columns:1fr}.footer{display:block}.footer span{display:block;margin:4px 0}}
+[hidden]{display:none!important}
 </style>
 </head>
-<body><main>
-<header><div class="brand">VIDEO STUDIO</div><div class="subtle">TARIFLI VIDEO STUDIYASI</div></header>
+<body><main class="shell">
+<header class="topbar">
+ <div class="brand"><span class="brand-mark">V</span><span>VIDEO STUDIO</span></div>
+ <div class="top-right">YOUR CREATIVE WORKSPACE</div>
+</header>
 
 <section id="plansScreen">
- <div class="hero"><div class="eyebrow">Video yaratish platformasi</div><h1>Keyingi videongizni shu yerdan boshlang.</h1><p>Tarifni tanlang va to‘lov oynasiga o‘ting. To‘lov tasdiqlanmaguncha studiyaga kirish ochilmaydi.</p></div>
- <h2>Tariflar</h2><div class="grid" id="cards"></div>
- <div class="card promo">
-  <label for="planPromoCode">Promo-kod</label>
-  <div class="row"><input id="planPromoCode" autocomplete="off" placeholder="Instagram promo-kodingiz"><button id="applyPlanPromo" class="secondary" type="button">Tekshirish</button></div>
-  <p id="planPromoMessage" aria-live="polite"></p>
+ <div class="hero"><div class="hero-copy">
+  <div class="eyebrow">Make something remarkable</div>
+  <h1>G‘oyangizni videoga aylantiring.</h1>
+  <p>O‘zingizga mos tarifni tanlang, promo-kodni qo‘llang va ijod qilishni boshlang.</p>
+  <div class="hero-pills"><span class="pill">Oddiy va qulay</span><span class="pill">Moslashuvchan tariflar</span><span class="pill">Xavfsiz to‘lov</span></div>
+ </div></div>
+ <div class="section-head"><div><h2>Tarifni tanlang</h2><p>Kerakli muddatni tanlang.</p></div></div>
+ <div class="plans" id="cards"></div>
+ <div class="card promo-card">
+  <div><div class="promo-title">Promo-kodingiz bormi?</div><div class="promo-sub">Instagram orqali olgan kodingizni kiriting.</div></div>
+  <div><div class="promo-input"><input id="planPromoCode" autocomplete="off" placeholder="Promo-kodni kiriting"><button id="applyPlanPromo" type="button">Qo‘llash</button></div><p id="planPromoMessage" aria-live="polite"></p></div>
  </div>
 </section>
 
 <section id="checkoutScreen" hidden>
- <div class="hero"><div class="eyebrow">Xavfsiz buyurtma</div><h1>To‘lov oynasi</h1><p id="chosenPlan"></p></div>
- <div class="card">
-  <h2>Payme orqali to‘lov</h2>
-  <p class="muted">“Payme orqali to‘lash” tugmasini bosgach, xavfsiz Payme to‘lov sahifasi ochiladi. Karta raqami, amal qilish muddati va tasdiqlash kodi shu sahifada kiritiladi; ushbu sayt karta ma’lumotlarini saqlamaydi.</p>
-  <div class="notice">Payme hujjatlarida Visa, Mastercard, Maestro, Humo va UzCard ko‘rsatilgan. Qabul qilinadigan kartalar Payme hamda bank cheklovlariga bog‘liq.</div>
-  <div class="grand">
-   <div class="summary"><span>Tarif narxi</span><strong id="basePrice">—</strong></div>
-   <div class="summary"><span>Chegirma</span><strong id="discountValue">0%</strong></div>
-   <div class="summary"><span>To‘lov summasi</span><strong id="finalPrice">—</strong></div>
+ <button class="back" id="backToPlans" type="button">← Tariflarga qaytish</button>
+ <div class="card checkout-card">
+  <div class="eyebrow">Secure checkout</div>
+  <h1 class="checkout-title">To‘lov</h1>
+  <p class="checkout-meta" id="chosenPlan"></p>
+  <div class="summary">
+   <div class="summary-line"><span>Tanlangan tarif</span><strong id="summaryPlan">—</strong></div>
+   <div class="summary-line"><span>Tarif narxi</span><strong id="basePrice">—</strong></div>
+   <div class="summary-line"><span>Chegirma</span><strong id="discountValue">0%</strong></div>
+   <div class="summary-line total"><span>Jami to‘lov</span><strong id="finalPrice">—</strong></div>
   </div>
-  <div class="row" style="margin-top:20px"><button id="payNow" type="button">Payme orqali to‘lash</button><button id="backToPlans" class="secondary" type="button">Ortga</button></div>
+  <div class="secure-row"><div class="secure-label">Bank kartasi bilan to‘lash</div><div class="card-logos"><span class="card-logo">VISA</span><span class="card-logo">Mastercard</span><span class="card-logo">HUMO</span><span class="card-logo">UZCARD</span></div></div>
+  <p class="promo-sub">Karta ma’lumotlari xavfsiz to‘lov shaklida kiritiladi. Sayt karta raqamingiz yoki CVV kodingizni saqlamaydi.</p>
+  <button id="payNow" class="action-primary" type="button" style="width:100%;padding:14px 18px;margin:15px 0 12px">Karta ma’lumotlarini kiritish</button>
+  <div id="paymeWrap" class="payme-box hidden"><div id="payme-checkout"></div></div>
   <p id="paymentMessage" aria-live="polite"></p>
  </div>
 </section>
 
 <section id="studioScreen" hidden>
- <div class="hero"><div class="eyebrow">To‘lov tasdiqlandi</div><h1>Video studiyasi</h1><p id="activePlan"></p></div>
- <div class="card">
-  <label>Namuna rasm<input id="reference" type="file" accept="image/*"></label>
-  <label>Video tavsifi<textarea id="brief" rows="5" placeholder="Qanday video kerakligini yozing"></textarea></label>
-  <label>Davomiyligi<select id="duration"><option>5 soniya</option><option>10 soniya</option><option>15 soniya</option></select></label>
-  <label>Uslub<select id="style"><option>Kinematik ultra-realistik</option><option>Realistik 3D</option><option>Hujjatli kino</option><option>Fantastik kino</option></select></label>
-  <label>Kamera<select id="camera"><option>Tabiiy, silliq harakat</option><option>Sekin yaqinlashish</option><option>Keng plan</option><option>Yon tomondan kuzatish</option></select></label>
-  <label>Kadr formati<select id="ratio"><option>16:9</option><option>9:16</option><option>1:1</option></select></label>
-  <div class="row"><button id="prepare" type="button">Prompt tayyorlash</button><button id="render" type="button">Rasmni videoga aylantirish</button></div>
+ <div class="hero"><div class="hero-copy"><div class="eyebrow">You are all set</div><h1>Ijod qilishni boshlang.</h1><p id="activePlan">Video studiyasiga xush kelibsiz.</p></div></div>
+ <div class="card studio-card">
+  <h2>Video yaratish</h2>
+  <label class="field">Namuna rasm<input id="reference" type="file" accept="image/*"></label>
+  <label class="field">Video tavsifi<textarea id="brief" placeholder="Qanday video yaratmoqchisiz? Batafsil yozing."></textarea></label>
+  <div class="studio-grid">
+   <label class="field">Davomiyligi<select id="duration"><option>5 soniya</option><option>10 soniya</option><option>15 soniya</option></select></label>
+   <label class="field">Uslub<select id="style"><option>Kinematik ultra-realistik</option><option>Realistik 3D</option><option>Hujjatli kino</option><option>Fantastik kino</option></select></label>
+   <label class="field">Kamera<select id="camera"><option>Tabiiy, silliq harakat</option><option>Sekin yaqinlashish</option><option>Keng plan</option><option>Yon tomondan kuzatish</option></select></label>
+   <label class="field">Kadr formati<select id="ratio"><option>16:9</option><option>9:16</option><option>1:1</option></select></label>
+  </div>
+  <div class="studio-buttons"><button id="prepare" class="action-primary" type="button">Prompt tayyorlash</button><button id="render" class="secondary" type="button">Rasmni videoga aylantirish</button></div>
   <canvas id="preview" hidden></canvas><video id="resultVideo" controls hidden></video><a id="download" hidden download="video-studio.webm">Videoni yuklab olish</a>
   <pre id="output"></pre><button id="copy" class="secondary" type="button" hidden>Promptni nusxalash</button>
-  <p class="muted">Mahalliy video funksiyasi rasmga kamera yaqinlashishi effektini qo‘shadi; bu generativ AI video modeli emas.</p>
  </div>
 </section>
-<p class="foot">VIDEO STUDIO · Karta raqami, CVV yoki PIN ushbu sayt tomonidan so‘ralmaydi va saqlanmaydi.</p>
+<footer class="footer"><span>VIDEO STUDIO</span><span>Creative tools for your next idea.</span></footer>
 </main>
+<script src="https://pay.payme.uz/future/checkout-vue/checkout.js"></script>
 <script src="./config.js"></script>
 <script src="./java.js"></script>
 </body></html>

@@ -1,11 +1,11 @@
-name = "video-studio-api"
+name = "chess-players"
 main = "worker.js"
 compatibility_date = "2026-12-28"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "video-studio-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "5f40107a-beb4-4641-ab4e-0da451e81897"
 
 [vars]
 ALLOWED_ORIGINS = "https://olloyarovamohinur-cmd.github.io"

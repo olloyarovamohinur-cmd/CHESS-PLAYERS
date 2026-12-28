@@ -148,8 +148,8 @@ function scheduleSheetEvent(env, ctx, event, payload) {
 }
 async function activeGrant(db, userId, now = Date.now()) {
   return db.prepare(
-    "SELECT plan_id, expires_at FROM plan_grants WHERE user_id = ? AND status = 'active' AND expires_at > ? ORDER BY expires_at DESC LIMIT 1"
-  ).bind(userId, now).first();
+    "SELECT plan_id, expires_at FROM plan_grants WHERE user_id = ? AND status = 'active' AND starts_at <= ? AND expires_at > ? ORDER BY expires_at DESC LIMIT 1"
+  ).bind(userId, now, now).first();
 }
 async function createPaymeOrder(body, user, request, env) {
   const db = dbOf(env);
@@ -277,6 +277,10 @@ async function paymeCallback(request, env, ctx) {
         transaction: tx.id, perform_time: tx.perform_time, state: tx.state
       }));
       if (tx.state !== 1) return rpcReply(rpcError(id, -31008, "Tranzaksiyani amalga oshirib bo‘lmaydi."));
+      const orderBefore = await getOrder(tx.order_id);
+      if (!orderBefore || orderBefore.status !== "processing" || orderBefore.transaction_id !== transactionId) {
+        return rpcReply(rpcError(id, -31008, "Buyurtma to‘lovni amalga oshirish holatida emas."));
+      }
       const performTime = Date.now();
       await db.batch([
         db.prepare("UPDATE payme_transactions SET state = 2, perform_time = ? WHERE id = ? AND state = 1").bind(performTime, transactionId),

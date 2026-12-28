@@ -5,7 +5,7 @@ Saytning front-end fayllari:
 - style.css — dizayn va mobil ko‘rinish
 - config.js — ommaviy Supabase sozlamalari va Worker URL
 - api-client.js — Worker API bilan xavfsiz aloqa
-- auth.js — Google, GitHub, email OTP va telefon SMS OTP
+- auth.js — Google, GitHub va email OTP
 - java.js — tariflar, promo-kodlar va Payme Embedded
 - video.js — Kling AI video yaratish va holatini tekshirish
 - worker.js — Cloudflare serveri (Kling kaliti va Payme maxfiy ma’lumotlari faqat serverda)
@@ -22,9 +22,8 @@ Saytning front-end fayllari:
    https://olloyarovamohinur-cmd.github.io/CHESS-PLAYERS/
 5. Authentication → Providers bo‘limida Google va GitHub ni yoqing. Har bir provider uchun OAuth Client ID/Secret yarating va Supabase ko‘rsatgan callback URL ni Google/GitHub developer console ichida Authorized redirect URI sifatida belgilang.
 6. Email OTP ishlashi uchun Authentication → Email Templates dagi email shablonida tasdiqlash kodi o‘zgaruvchisi {{ .Token }} ishlatilganini tekshiring.
-7. Telefon SMS OTP uchun Authentication → Phone bo‘limini yoqing va Supabase qo‘llaydigan SMS provayderini sozlang. Telefonlar E.164 formatida yuboriladi, masalan +998901234567.
 
-Eslatma: Email OTP kodi emailga yuboriladi. Telefon OTP kodi SMS provayder orqali yuboriladi. SMS xizmati uchun provayder hisobi va to‘lov talab qilinishi mumkin.
+Eslatma: Hozirgi sayt versiyasida faqat Google, GitHub va email orqali kirish mavjud. Telefon/SMS orqali kirish olib tashlangan.
 
 ## 2. Cloudflare Worker
 
@@ -71,7 +70,7 @@ https://docs.payme.uz/uz/api/embedded-custom/
 ## 5. Sinov
 
 - Supabase URL va kalitlar kiritilgach Google/GitHub tugmalari OAuth oqimini boshlaydi.
-- Email/telefon orqali kod yuborish uchun provider sozlamalari to‘g‘ri bo‘lishi kerak.
+- Email orqali kod yuborish uchun Supabase Email provider va xat yuborish sozlamalari to‘g‘ri bo‘lishi kerak.
 - Promo-kodlarni tekshirish uchun PROMO_CODES_JSON Secret to‘ldirilgan bo‘lishi kerak.
 - Payme test Merchant ma’lumotlari bilan avval test to‘lovlarini bajaring; keyin real merchant credentials ga o‘ting.
 - Kling API bilan avval qisqa, arzonroq test video yuboring. API xarajati foydalanuvchining Kling hisobidan olinadi.

@@ -86,7 +86,7 @@ function promoDiscount(code, env) {
   const key = String(code).trim().toUpperCase();
   if (!Object.prototype.hasOwnProperty.call(map, key)) return null;
   const percent = Number(map[key]);
-  return Number.isFinite(percent) && percent >= 0 && percent <= 100 ? percent : null;
+  return Number.isFinite(percent) && percent >= 0 && percent < 100 ? percent : null;
 }
 async function sha1(text) {
   const bytes = new TextEncoder().encode(text);
@@ -376,9 +376,16 @@ async function handle(request, env, ctx) {
   const db = dbOf(env);
 
   if (path === "/api/health" && request.method === "GET") {
-    await db.prepare("SELECT 1 AS ok").first();
+    // Verify the D1 schema as well as the database binding.
+    await Promise.all([
+      db.prepare("SELECT id FROM orders LIMIT 1").first(),
+      db.prepare("SELECT id FROM payme_transactions LIMIT 1").first(),
+      db.prepare("SELECT order_id FROM plan_grants LIMIT 1").first(),
+      db.prepare("SELECT id FROM video_tasks LIMIT 1").first()
+    ]);
     return json({
       ok: true, service: "video-studio-api", database: "connected",
+      schema: "ready",
       supabaseConfigured: Boolean(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
       klingConfigured: Boolean(env.KLING_API_KEY),
       paymeConfigured: Boolean(env.PAYME_MERCHANT_ID && env.PAYME_MERCHANT_SECRET && env.PAYME_CALLBACK_PASSWORD),

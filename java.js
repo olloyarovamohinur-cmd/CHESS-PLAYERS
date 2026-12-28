@@ -141,7 +141,8 @@
   const session=event.detail?.session;
   if(session){
    const user=event.detail.user||session.user;
-   $("accountLabel").textContent=user?.email||user?.phone||"Signed in";
+   const accountLabel=$("accountLabel");
+   if(accountLabel)accountLabel.textContent=user?.email||"Signed in";
    show("plansScreen");
   }else show("authScreen");
  });

@@ -35,23 +35,15 @@ input,textarea,select{width:100%;display:block;background:#0e1527;color:white;bo
 <section id="checkoutScreen" hidden>
  <div class="hero"><div class="eyebrow">Xavfsiz buyurtma</div><h1>To‘lov oynasi</h1><p id="chosenPlan"></p></div>
  <div class="card">
-  <h2>To‘lov usuli</h2>
-  <p class="muted">Mavjud kartalar ulangan to‘lov provayderiga bog‘liq. Karta ma’lumotlarini faqat provayderning xavfsiz sahifasida kiriting.</p>
-  <div class="methods" id="paymentMethods">
-   <label class="method"><input type="radio" name="payMethod" value="visa" checked><span><strong>VISA</strong><small>Debit va kredit</small></span></label>
-   <label class="method"><input type="radio" name="payMethod" value="mastercard"><span><strong>Mastercard</strong><small>Xalqaro karta</small></span></label>
-   <label class="method"><input type="radio" name="payMethod" value="humo"><span><strong>HUMO</strong><small>Mahalliy karta</small></span></label>
-   <label class="method"><input type="radio" name="payMethod" value="mir"><span><strong>MIR</strong><small>Provayder qo‘llasa</small></span></label>
-   <label class="method"><input type="radio" name="payMethod" value="russia"><span><strong>Rossiya kartalari</strong><small>Faqat qabul qilinsa</small></span></label>
-   <label class="method"><input type="radio" name="payMethod" value="other"><span><strong>Boshqa davlatlar</strong><small>Xalqaro / boshqa banklar</small></span></label>
-  </div>
-  <div class="notice">Visa, Mastercard, Humo, MIR yoki Rossiyada chiqarilgan kartalar qabul qilinishi tanlangan bank-ekvayer va to‘lov provayderiga bog‘liq. Bu sahifa barcha kartalarga kafolat bermaydi.</div>
+  <h2>Payme orqali to‘lov</h2>
+  <p class="muted">“Payme orqali to‘lash” tugmasini bosgach, xavfsiz Payme to‘lov sahifasi ochiladi. Karta raqami, amal qilish muddati va tasdiqlash kodi shu sahifada kiritiladi; ushbu sayt karta ma’lumotlarini saqlamaydi.</p>
+  <div class="notice">Payme hujjatlarida Visa, Mastercard, Maestro, Humo va UzCard ko‘rsatilgan. Qabul qilinadigan kartalar Payme hamda bank cheklovlariga bog‘liq.</div>
   <div class="grand">
    <div class="summary"><span>Tarif narxi</span><strong id="basePrice">—</strong></div>
    <div class="summary"><span>Chegirma</span><strong id="discountValue">0%</strong></div>
    <div class="summary"><span>To‘lov summasi</span><strong id="finalPrice">—</strong></div>
   </div>
-  <div class="row" style="margin-top:20px"><button id="payNow" type="button">To‘lovni davom ettirish</button><button id="backToPlans" class="secondary" type="button">Ortga</button></div>
+  <div class="row" style="margin-top:20px"><button id="payNow" type="button">Payme orqali to‘lash</button><button id="backToPlans" class="secondary" type="button">Ortga</button></div>
   <p id="paymentMessage" aria-live="polite"></p>
  </div>
 </section>

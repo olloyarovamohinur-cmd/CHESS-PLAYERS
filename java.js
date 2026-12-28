@@ -121,7 +121,7 @@
     options:{
      methods:["card"],methods_disabled:[],card_icons:["visa","mastercard","humo","uzcard"],
      active_tab:"card",fields:false,title:"Video Studio",link:window.location.href,
-     full_screen:false,button:true,email:true,
+     full_screen:true,button:true,email:true,
      theme:{type:"light",preset:"euphoric_pink"}
     },
     params:{token:result.token}

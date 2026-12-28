@@ -14,29 +14,27 @@
  <section id="authScreen" class="screen auth-screen">
   <div class="auth-card card">
    <div class="brand-center"><span class="brand-icon large">V</span></div>
-   <p class="eyebrow">WELCOME BACK</p>
-   <h1>Start creating.</h1>
-   <p class="auth-caption">Choose how to continue</p>
+   <p class="eyebrow">VIDEO STUDIO</p>
+   <h1>Welcome.</h1>
+   <p class="auth-caption">Choose how you want to sign in</p>
    <button id="googleLogin" class="social-button" type="button"><span class="social-icon google-icon">G</span><span>Start with Google</span><span class="button-arrow">→</span></button>
-   <button id="githubLogin" class="social-button" type="button"><span class="social-icon github-icon">GH</span><span>Start with GitHub</span><span class="button-arrow">→</span></button>
-   <div class="separator"><span>OR</span></div>
    <button id="emailStart" class="social-button primary-outline" type="button"><span class="social-icon mail-icon">✉</span><span>Start with Email</span><span class="button-arrow">→</span></button>
+   <button id="githubLogin" class="social-button" type="button"><span class="social-icon github-icon">GH</span><span>Start with GitHub</span><span class="button-arrow">→</span></button>
    <div id="authFormArea" class="auth-form-area" hidden>
-    <div class="auth-mode-row"><button id="emailMode" class="mode-button active" type="button">Email</button><button id="phoneMode" class="mode-button" type="button">Phone</button></div>
     <form id="sendCodeForm">
      <label id="contactLabel" for="authContact">Email address</label>
-     <input id="authContact" type="email" autocomplete="email" placeholder="you@example.com" required>
+     <input id="authContact" type="email" autocomplete="email" placeholder="you@gmail.com" required>
      <button id="sendCodeButton" class="primary-button full" type="submit">Send verification code <span>→</span></button>
     </form>
     <form id="verifyCodeForm" hidden>
      <label for="otpCode">6-digit verification code</label>
      <input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>
      <button id="verifyCodeButton" class="primary-button full" type="submit">Verify and continue <span>→</span></button>
-     <button id="changeContactButton" class="text-button full" type="button">Change email / phone</button>
+     <button id="changeContactButton" class="text-button full" type="button">Change email address</button>
     </form>
    </div>
    <p id="authMessage" class="message" aria-live="polite"></p>
-   <p class="small-print">By continuing, you agree to use Video Studio responsibly.</p>
+   <p class="small-print">Secure sign-in to your creative workspace.</p>
   </div>
  </section>
 

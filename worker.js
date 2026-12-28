@@ -421,9 +421,9 @@ async function handle(request, env, ctx) {
   if (path === "/api/credits/status" && request.method === "GET") {
     const user = await userFromRequest(request, env);
     if (!user) return apiError("Avval akkauntga kiring.", 401);
-    await db.prepare("INSERT OR IGNORE INTO credit_wallets (user_id,balance,updated_at) VALUES (?,180,?)").bind(user.id,Date.now()).run();
+    const grant = await db.prepare("INSERT OR IGNORE INTO credit_wallets (user_id,balance,updated_at) VALUES (?,180,?)").bind(user.id,Date.now()).run();
     const wallet = await db.prepare("SELECT balance FROM credit_wallets WHERE user_id=?").bind(user.id).first();
-    return json({balance:Number(wallet.balance)});
+    return json({balance:Number(wallet.balance), welcome_granted:Boolean(grant.meta?.changes)});
   }
 
   if (path === "/api/promo/validate" && request.method === "POST") {

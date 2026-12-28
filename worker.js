@@ -124,13 +124,14 @@ async function paymeCallback(request,env){
  }
  if(method==="CreateTransaction"){
   const order=await getOrder(params.account?.order_id);
-  if(!order||order.status!=="pending")return reply(rpcError(id,-31050,"Buyurtma topilmadi yoki faol emas."));
+  if(!order)return reply(rpcError(id,-31050,"Buyurtma topilmadi yoki faol emas."));
   if(Number(params.amount)!==Number(order.amount))return reply(rpcError(id,-31001,"To‘lov summasi noto‘g‘ri."));
   const existing=await getTx(params.id);
   if(existing){
    if(existing.order_id!==order.order_id||Number(existing.amount)!==Number(params.amount))return reply(rpcError(id,-31008,"Tranzaksiya identifikatori boshqa buyurtmaga bog‘langan."));
    return reply(rpcResult(id,{create_time:existing.create_time,transaction:String(params.id),state:existing.state}));
   }
+  if(order.status!=="pending")return reply(rpcError(id,-31050,"Buyurtma topilmadi yoki faol emas."));
   const tx={id:String(params.id),order_id:order.order_id,amount:Number(params.amount),account:params.account||{order_id:order.order_id},create_time:Number(params.time)||Date.now(),perform_time:0,cancel_time:0,state:1,reason:null};
   await kv.put("payme:tx:"+tx.id,JSON.stringify(tx));
   order.status="processing";order.transaction_id=tx.id;await kv.put("order:"+order.order_id,JSON.stringify(order));
@@ -163,14 +164,18 @@ async function paymeCallback(request,env){
   return reply(rpcResult(id,{create_time:tx.create_time,perform_time:tx.perform_time,cancel_time:tx.cancel_time,transaction:tx.id,state:tx.state,reason:tx.reason}));
  }
  if(method==="GetStatement"){
-  const list=await kv.list({prefix:"payme:tx:"});
   const transactions=[];
-  for(const key of list.keys){
-   const tx=await getTx(key.name.slice("payme:tx:".length));
-   if(tx&&tx.create_time>=Number(params.from||0)&&tx.create_time<=Number(params.to||Date.now()))transactions.push({
-    id:tx.id,time:tx.create_time,amount:Number(tx.amount)||0,account:tx.account||{order_id:tx.order_id},create_time:tx.create_time,perform_time:tx.perform_time,cancel_time:tx.cancel_time,transaction:tx.id,state:tx.state,reason:tx.reason
-   });
-  }
+  let cursor;
+  do{
+   const list=await kv.list({prefix:"payme:tx:",limit:1000,cursor});
+   for(const key of list.keys){
+    const tx=await getTx(key.name.slice("payme:tx:".length));
+    if(tx&&tx.create_time>=Number(params.from||0)&&tx.create_time<=Number(params.to||Date.now()))transactions.push({
+     id:tx.id,time:tx.create_time,amount:Number(tx.amount)||0,account:tx.account||{order_id:tx.order_id},create_time:tx.create_time,perform_time:tx.perform_time,cancel_time:tx.cancel_time,transaction:tx.id,state:tx.state,reason:tx.reason
+    });
+   }
+   cursor=list.list_complete?undefined:list.cursor;
+  }while(cursor);
   transactions.sort((a,b)=>a.time-b.time);
   return reply(rpcResult(id,{transactions}));
  }

@@ -72,10 +72,10 @@
     <h2>Video settings</h2>
     <form id="videoForm">
      <label for="videoPrompt">Describe your video</label>
-     <textarea id="videoPrompt" rows="7" maxlength="5000" placeholder="Describe the scene, camera movement, lighting and action..." required></textarea>
+     <textarea id="videoPrompt" rows="7" maxlength="2500" placeholder="Describe the scene, camera movement, lighting and action..." required></textarea>
      <label for="referenceImage">Reference image (optional)</label>
      <input id="referenceImage" type="file" accept="image/png,image/jpeg">
-     <div class="two-fields"><div><label for="videoDuration">Duration</label><select id="videoDuration"><option value="5">5 seconds</option><option value="10">10 seconds</option></select></div><div><label for="videoRatio">Aspect ratio</label><select id="videoRatio"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select></div></div>
+     <div class="two-fields"><div><label for="videoDuration">Duration</label><select id="videoDuration"><option value="5">5 seconds</option><option value="10">10 seconds</option></select></div><div><label for="videoRatio">Aspect ratio (text-to-video)</label><select id="videoRatio"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select></div></div>
      <label for="videoMode">Quality mode</label><select id="videoMode"><option value="std">Standard</option><option value="pro">Professional</option></select>
      <button id="generateVideoButton" class="primary-button full" type="submit">Generate AI video <span>✦</span></button>
     </form>

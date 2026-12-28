@@ -49,11 +49,14 @@
   cancelPoll=false;
   const prompt=$("videoPrompt").value.trim();
   if(!prompt){setMessage("Video tavsifini kiriting.","error");$("videoPrompt").focus();return;}
-  const session=await StudioAPI.currentSession();
-  if(!session){setMessage("Video yaratishdan oldin akkauntga kiring.","error");window.StudioShowScreen?.("authScreen");return;}
   buttonBusy(true);setMessage("AI video yaratish xizmati bilan bog‘lanilmoqda…");
-  progress(true,"Topshiriq yuborilmoqda","Kling AI API bilan xavfsiz ulanish.");
   try{
+   const session=await StudioAPI.currentSession();
+   if(!session){
+    progress(false);setMessage("Video yaratishdan oldin akkauntga kiring.","error");
+    window.StudioShowScreen?.("authScreen");return;
+   }
+   progress(true,"Topshiriq yuborilmoqda","Kling AI API bilan xavfsiz ulanish.");
    const imageFile=$("referenceImage").files[0];
    const imageData=imageFile?await StudioAPI.fileToBase64(imageFile):null;
    const payload={

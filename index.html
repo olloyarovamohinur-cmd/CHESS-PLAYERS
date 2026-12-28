@@ -11,12 +11,4 @@ const money=n=>n.toLocaleString("uz-UZ")+" so‘m";
 function show(id){["plans","checkout","studio"].forEach(x=>$(x).hidden=x!==id)}
 plans.forEach(([name,price])=>{const c=document.createElement("div");c.className="card";const h=document.createElement("h2");h.textContent=name;const p=document.createElement("div");p.className="price";p.textContent=money(price);const b=document.createElement("button");b.textContent="Tanlash";b.onclick=()=>{selected={name,price};$("chosen").textContent=name+" — "+money(price);show("checkout")};c.append(h,p,b);$("cards").append(c)});
 $("back").onclick=()=>show("plans");$("demo").onclick=()=>{if(!selected)return;$("active").textContent=selected.name+" · demo rejimi";show("studio")};$("exit").onclick=()=>show("plans");
-$("prepare").onclick=()=>{
-const brief=$("brief").value.trim();if(!brief){$("output").textContent="Avval buyurtma tavsifini yozing.";return}
-const file=$("reference").files[0], style=$("style").value, camera=$("camera").value, ratio=$("ratio").value, duration=$("duration").value;
-$("output").textContent="PROMPTLAR — mahalliy shablon\n\n1. SAHNA REJASI\n"+brief+"\nUslub: "+style+"\nFormat: "+ratio+"\n\n2. RASM PROMPTI\nCreate a "+style+" cinematic image. Scene: "+brief+". Aspect ratio "+ratio+". Natural lighting, coherent composition, realistic textures, detailed environment, consistent character appearance.\n\n3. VIDEO PROMPTI\nAnimate the reference scene: "+brief+". Duration: "+duration+". Camera: "+camera+". Preserve character identity, clothing and background. Natural motion, consistent lighting, smooth temporal continuity. Aspect ratio "+ratio+".\n\n4. SALBIY PROMPT\nUnwanted distortion, extra limbs, flicker, inconsistent faces, abrupt cuts, blurry details, unwanted text, watermark.\n\nNamuna: "+(file?file.name:"yo‘q")+". Fayl tahlil qilinmadi. Bu shablon, AI modeli emas.";
-$("copy").hidden=false;
-};
-$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("output").textContent);$("copy").textContent="Nusxalandi"}catch(e){$("copy").textContent="Matnni belgilab nusxalang"}};
-
-</script></body></html>
+</script><script src="./java.js"></script></body></html>

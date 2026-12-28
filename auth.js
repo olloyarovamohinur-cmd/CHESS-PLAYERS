@@ -75,8 +75,8 @@
   });
   client.auth.getSession().then(({data,error})=>{
    if(error){message(error.message,"error");return;}
-   if(data.session)document.dispatchEvent(new CustomEvent("studio:auth-change",{detail:{session:data.session,user:data.session.user}}));
-  });
+   if(data?.session)document.dispatchEvent(new CustomEvent("studio:auth-change",{detail:{session:data.session,user:data.session.user}}));
+  }).catch(error=>message(error.message||"Sessiyani tekshirib bo‘lmadi.","error"));
  }else{
   message("Kirish uchun Supabase loyihasini ulash kerak.","error");
  }

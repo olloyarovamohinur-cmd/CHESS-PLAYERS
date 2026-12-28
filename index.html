@@ -25,7 +25,11 @@ input,textarea,select{width:100%;display:block;background:#0e1527;color:white;bo
 <section id="plansScreen">
  <div class="hero"><div class="eyebrow">Video yaratish platformasi</div><h1>Keyingi videongizni shu yerdan boshlang.</h1><p>Tarifni tanlang va to‘lov oynasiga o‘ting. To‘lov tasdiqlanmaguncha studiyaga kirish ochilmaydi.</p></div>
  <h2>Tariflar</h2><div class="grid" id="cards"></div>
- <div class="notice">To‘lov va promo-kod server orqali tekshiriladi. Saytda promo-kodlar ro‘yxati ko‘rsatilmaydi.</div>
+ <div class="card promo">
+  <label for="planPromoCode">Promo-kod</label>
+  <div class="row"><input id="planPromoCode" autocomplete="off" placeholder="Instagram promo-kodingiz"><button id="applyPlanPromo" class="secondary" type="button">Tekshirish</button></div>
+  <p id="planPromoMessage" aria-live="polite"></p>
+ </div>
 </section>
 
 <section id="checkoutScreen" hidden>
@@ -42,11 +46,6 @@ input,textarea,select{width:100%;display:block;background:#0e1527;color:white;bo
    <label class="method"><input type="radio" name="payMethod" value="other"><span><strong>Boshqa davlatlar</strong><small>Xalqaro / boshqa banklar</small></span></label>
   </div>
   <div class="notice">Visa, Mastercard, Humo, MIR yoki Rossiyada chiqarilgan kartalar qabul qilinishi tanlangan bank-ekvayer va to‘lov provayderiga bog‘liq. Bu sahifa barcha kartalarga kafolat bermaydi.</div>
-  <div class="promo">
-   <label for="promoCode">Promo-kod</label>
-   <div class="row"><input id="promoCode" autocomplete="off" placeholder="Instagram promo-kodingiz"><button id="applyPromo" class="secondary" type="button">Tekshirish</button></div>
-   <p id="promoMessage" aria-live="polite"></p>
-  </div>
   <div class="grand">
    <div class="summary"><span>Tarif narxi</span><strong id="basePrice">—</strong></div>
    <div class="summary"><span>Chegirma</span><strong id="discountValue">0%</strong></div>

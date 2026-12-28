@@ -105,13 +105,15 @@ function decodeBasic(value){
  try{return atob(String(value||"").replace(/^Basic\s+/i,""));}catch{return "";}
 }
 async function paymeCallback(request,env){
- if(!env.PAYME_CALLBACK_PASSWORD)return reply({error:"Payme callback password is not configured"},503);
- const auth=decodeBasic(request.headers.get("Authorization"));
- if(auth!=="Paycom:"+env.PAYME_CALLBACK_PASSWORD)return reply({error:"Unauthorized"},401);
- const kv=requireOrders(env);
  const body=await request.json().catch(()=>null);
- if(!body||!body.method)return reply(rpcError(body?.id??null,-32600,"Invalid request"),400);
- const id=body.id??null,method=body.method,params=body.params||{};
+ const id=body?.id??null;
+ if(!env.PAYME_CALLBACK_PASSWORD)return reply(rpcError(id,-32504,"Payme callback password is not configured"));
+ const auth=decodeBasic(request.headers.get("Authorization"));
+ if(auth!=="Paycom:"+env.PAYME_CALLBACK_PASSWORD)return reply(rpcError(id,-32504,"Unauthorized"));
+ try{
+ const kv=requireOrders(env);
+ if(!body||!body.method)return reply(rpcError(id,-32600,"Invalid request"));
+ const method=body.method,params=body.params||{};
  const getOrder=async orderId=>{const raw=await kv.get("order:"+String(orderId));return raw?JSON.parse(raw):null;};
  const getTx=async txId=>{const raw=await kv.get("payme:tx:"+String(txId));return raw?JSON.parse(raw):null;};
  if(method==="CheckPerformTransaction"){
@@ -125,8 +127,11 @@ async function paymeCallback(request,env){
   if(!order||order.status!=="pending")return reply(rpcError(id,-31050,"Buyurtma topilmadi yoki faol emas."));
   if(Number(params.amount)!==Number(order.amount))return reply(rpcError(id,-31001,"To‘lov summasi noto‘g‘ri."));
   const existing=await getTx(params.id);
-  if(existing)return reply(rpcResult(id,{create_time:existing.create_time,transaction:String(params.id),state:existing.state}));
-  const tx={id:String(params.id),order_id:order.order_id,create_time:Number(params.time)||Date.now(),perform_time:0,cancel_time:0,state:1,reason:null};
+  if(existing){
+   if(existing.order_id!==order.order_id||Number(existing.amount)!==Number(params.amount))return reply(rpcError(id,-31008,"Tranzaksiya identifikatori boshqa buyurtmaga bog‘langan."));
+   return reply(rpcResult(id,{create_time:existing.create_time,transaction:String(params.id),state:existing.state}));
+  }
+  const tx={id:String(params.id),order_id:order.order_id,amount:Number(params.amount),account:params.account||{order_id:order.order_id},create_time:Number(params.time)||Date.now(),perform_time:0,cancel_time:0,state:1,reason:null};
   await kv.put("payme:tx:"+tx.id,JSON.stringify(tx));
   order.status="processing";order.transaction_id=tx.id;await kv.put("order:"+order.order_id,JSON.stringify(order));
   return reply(rpcResult(id,{create_time:tx.create_time,transaction:tx.id,state:1}));
@@ -163,12 +168,16 @@ async function paymeCallback(request,env){
   for(const key of list.keys){
    const tx=await getTx(key.name.slice("payme:tx:".length));
    if(tx&&tx.create_time>=Number(params.from||0)&&tx.create_time<=Number(params.to||Date.now()))transactions.push({
-    id:tx.id,time:tx.create_time,amount:0,account:{order_id:tx.order_id},create_time:tx.create_time,perform_time:tx.perform_time,cancel_time:tx.cancel_time,transaction:tx.id,state:tx.state,reason:tx.reason
+    id:tx.id,time:tx.create_time,amount:Number(tx.amount)||0,account:tx.account||{order_id:tx.order_id},create_time:tx.create_time,perform_time:tx.perform_time,cancel_time:tx.cancel_time,transaction:tx.id,state:tx.state,reason:tx.reason
    });
   }
+  transactions.sort((a,b)=>a.time-b.time);
   return reply(rpcResult(id,{transactions}));
  }
  return reply(rpcError(id,-32601,"Method not found"));
+ }catch(e){
+  return reply(rpcError(id,-32400,e.message||"Internal server error"));
+ }
 }
 async function handle(request,env){
  const url=new URL(request.url),path=url.pathname;

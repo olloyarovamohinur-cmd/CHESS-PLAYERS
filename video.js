@@ -1,0 +1,79 @@
+(function(){
+ const $=id=>document.getElementById(id);
+ let activeTask=null,cancelPoll=false;
+ function setMessage(text,type=""){
+  const el=$("videoMessage");el.textContent=text;el.className="message"+(type?" "+type:"");
+ }
+ function progress(show,title="Generating video",detail="Waiting for Kling AI…"){
+  $("videoProgress").hidden=!show;
+  $("videoPlaceholder").hidden=show;
+  $("videoStatusTitle").textContent=title;
+  $("videoStatusText").textContent=detail;
+ }
+ function buttonBusy(value){
+  const button=$("generateVideoButton");
+  button.disabled=value;
+  button.innerHTML=value?"<span class='button-spinner'></span> Generating…":"Generate AI video <span>✦</span>";
+ }
+ function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+ async function pollTask(taskId,taskType){
+  const maxWait=20*60*1000,start=Date.now();
+  while(Date.now()-start<maxWait&&!cancelPoll){
+   await wait(5000);
+   const status=await StudioAPI.request("/api/video/status?task_id="+encodeURIComponent(taskId)+"&task_type="+encodeURIComponent(taskType));
+   const data=status.data||status;
+   const state=String(data.task_status||data.status||"").toLowerCase();
+   const note=data.task_status_msg||"Video render qilinmoqda…";
+   if(state==="succeed"||state==="success"||state==="completed"){
+    const videos=data.task_result?.videos||data.videos||[];
+    const url=status.video_url||videos[0]?.url||videos[0]?.video_url;
+    if(!url)throw new Error("Kling video tayyorligini bildirdi, lekin video havolasi qaytmadi. Task ID: "+taskId);
+    $("generatedVideo").src=url;
+    $("generatedVideo").hidden=false;
+    $("downloadVideo").href=url;
+    $("downloadVideo").hidden=false;
+    progress(false);
+    setMessage("Video muvaffaqiyatli yaratildi. Uni ko‘rishingiz va yuklab olishingiz mumkin.","success");
+    return;
+   }
+   if(state==="failed"||state==="error"){
+    throw new Error(note||"Kling video yaratish topshirig‘ini bajara olmadi.");
+   }
+   progress(true,"Video tayyorlanmoqda",note+" Holat: "+(state||"processing"));
+  }
+  if(cancelPoll)throw new Error("Video yaratish bekor qilindi.");
+  throw new Error("Video uzoq vaqt tayyorlanmoqda. Sahifani yopmang; keyinroq task holatini tekshirish mumkin.");
+ }
+ $("videoForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  cancelPoll=false;
+  const prompt=$("videoPrompt").value.trim();
+  if(!prompt){setMessage("Video tavsifini kiriting.","error");$("videoPrompt").focus();return;}
+  const session=await StudioAPI.currentSession();
+  if(!session){setMessage("Video yaratishdan oldin akkauntga kiring.","error");window.StudioShowScreen?.("authScreen");return;}
+  buttonBusy(true);setMessage("AI video yaratish xizmati bilan bog‘lanilmoqda…");
+  progress(true,"Topshiriq yuborilmoqda","Kling AI API bilan xavfsiz ulanish.");
+  try{
+   const imageFile=$("referenceImage").files[0];
+   const imageData=imageFile?await StudioAPI.fileToBase64(imageFile):null;
+   const payload={
+    prompt,
+    duration:$("videoDuration").value,
+    aspect_ratio:$("videoRatio").value,
+    mode:$("videoMode").value,
+    image_data:imageData
+   };
+   const created=await StudioAPI.request("/api/video/create",{method:"POST",body:JSON.stringify(payload)});
+   const task=created.data||created;
+   const taskId=task.task_id||task.id;
+   if(!taskId)throw new Error("Kling AI task ID qaytarmadi.");
+   activeTask={id:taskId,type:imageData?"image2video":"text2video"};
+   progress(true,"Video render navbatida","Kling AI vazifani qabul qildi. Task: "+taskId);
+   setMessage("Video yaratish boshlandi. Natija tayyor bo‘lishi bilan shu yerda chiqadi.","success");
+   await pollTask(taskId,activeTask.type);
+  }catch(error){
+   progress(false);
+   setMessage(error.message||"Video yaratishda xatolik yuz berdi.","error");
+  }finally{buttonBusy(false);}
+ });
+})();

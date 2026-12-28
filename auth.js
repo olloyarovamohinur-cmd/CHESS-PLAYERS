@@ -5,7 +5,9 @@
   const el=$("authMessage");if(!el)return;
   el.textContent=text;el.className="message"+(type?" "+type:"");
  };
- const ready=Boolean(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase?.createClient);
+ const supabaseLibraryReady=Boolean(window.supabase?.createClient);
+ const credentialsReady=Boolean(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY);
+ const ready=Boolean(credentialsReady&&supabaseLibraryReady);
  const client=ready?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{
   auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}
  }):null;
@@ -19,7 +21,12 @@
   message("");
  }
  async function runButton(button,action){
-  if(!client){message("Email va ijtimoiy login xizmatlari hali ulanmagan.","error");return;}
+  if(!client){
+   message(!credentialsReady
+    ?"Google login ulanmagan: config.js ichida SUPABASE_URL va SUPABASE_ANON_KEY qiymatlari kiritilmagan."
+    :"Supabase kutubxonasi yuklanmadi. Internet yoki CDN ulanishini tekshiring.","error");
+   return;
+  }
   button.disabled=true;button.classList.add("is-loading");
   try{await action();}
   catch(error){message(error.message||"Kirish amalga oshmadi. Qayta urinib ko‘ring.","error");}
@@ -78,7 +85,9 @@
    if(data?.session)document.dispatchEvent(new CustomEvent("studio:auth-change",{detail:{session:data.session,user:data.session.user}}));
   }).catch(error=>message(error.message||"Sessiyani tekshirib bo‘lmadi.","error"));
  }else{
-  message("Kirish uchun Supabase loyihasini ulash kerak.","error");
+  message(!credentialsReady
+   ?"Google login uchun Supabase sozlanmagan: config.js ichidagi SUPABASE_URL va SUPABASE_ANON_KEY bo‘sh."
+   :"Supabase kutubxonasi yuklanmadi. Internet/CDN ulanishini tekshiring.","error");
  }
  window.StudioAuth={
   get client(){return client;},

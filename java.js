@@ -91,16 +91,18 @@
   try{
    const result=await StudioAPI.request("/api/payme/status?order_id="+encodeURIComponent(orderId));
    if(result.paid===true){
+    const entitlement=await StudioAPI.request("/api/subscription/status");
+    if(!entitlement.active)throw new Error("To‘lov qabul qilindi, lekin tarif huquqi hali faollashmagan. Holatni qayta tekshiring.");
     clearInterval(paymentPoll);paymentPoll=null;
-    window.StudioActivePlan=result.plan_id;
-    const p=plans.find(x=>x.id===result.plan_id);
-    $("activePlan").textContent=(p?p.name:"Tanlangan tarif")+" tarifi faol.";
+    window.StudioActivePlan=entitlement.plan_id;
+    const p=plans.find(x=>x.id===entitlement.plan_id);
+    $("activePlan").textContent=(p?p.name:"Tanlangan tarif")+" tarifi faol. Amal qilish muddati: "+new Date(entitlement.expires_at).toLocaleString("uz-UZ");
     show("studioScreen");msg("paymentMessage","To‘lov muvaffaqiyatli tasdiqlandi.","success");
    }else if(result.status==="cancelled"||result.status==="refunded"){
     clearInterval(paymentPoll);paymentPoll=null;
     msg("paymentMessage","To‘lov bekor qilingan yoki qaytarilgan. Yangi buyurtma yarating.","error");
    }
-  }catch(error){/* transient network failure; the next poll retries */}
+  }catch(error){msg("paymentMessage",error.message||"To‘lov holatini tekshirib bo‘lmadi. Qayta tekshirilmoqda…","error");}
  }
  function startPaymentPolling(orderId){
   if(paymentPoll)clearInterval(paymentPoll);
@@ -140,12 +142,40 @@
  }
  $("logoutButton").addEventListener("click",logout);
  $("studioLogout").addEventListener("click",logout);
- document.addEventListener("studio:auth-change",event=>{
+ let checkedUserId=null,checkingUserId=null;
+ document.addEventListener("studio:auth-change",async event=>{
   const session=event.detail?.session;
-  if(session){
-   const user=event.detail.user||session.user;
-   show("plansScreen");
-  }else show("authScreen");
+  if(!session){
+   checkedUserId=null;checkingUserId=null;
+   show("authScreen");return;
+  }
+  const user=event.detail.user||session.user;
+  const userId=user?.id;
+  if(!userId)return;
+  if(checkedUserId===userId||checkingUserId===userId)return;
+  checkingUserId=userId;
+  show("plansScreen");
+  msg("accountMessage","Hisobingiz va tarifingiz tekshirilmoqda…");
+  try{
+   if(StudioAPI.base){
+    StudioAPI.request("/api/audit/login",{method:"POST",body:JSON.stringify({provider:user?.app_metadata?.provider||"unknown"})}).catch(()=>{});
+   }
+   const entitlement=await StudioAPI.request("/api/subscription/status");
+   if(entitlement.active){
+    checkedUserId=userId;
+    const p=plans.find(x=>x.id===entitlement.plan_id);
+    $("activePlan").textContent=(p?p.name:"Tanlangan tarif")+" tarifi faol. Amal qilish muddati: "+new Date(entitlement.expires_at).toLocaleString("uz-UZ");
+    show("studioScreen");
+    msg("accountMessage","");
+   }else{
+    checkedUserId=userId;
+    msg("accountMessage","Faol tarif topilmadi. Davom etish uchun tarifni tanlang.");
+   }
+  }catch(error){
+   msg("accountMessage",error.message||"Serverga ulanib bo‘lmadi. Cloudflare sozlamalarini tekshiring.","error");
+  }finally{
+   checkingUserId=null;
+  }
  });
  renderPlans();
  show("authScreen");

@@ -47,7 +47,7 @@ Bu loyiha GitHub Pages (frontend), Supabase (akkaunt), Cloudflare Worker + D1 (s
    - `KLING_API_KEY` = Kling Developer API Key
    - `PAYME_MERCHANT_SECRET` = Payme payment secret (order token signature uchun)
    - `PAYME_CALLBACK_PASSWORD` = Payme callback uchun parol
-   - `PROMO_CODES_JSON` = promo kodlar JSON xaritasi, masalan `{"YANGIKOD":75,"IKKINCHIKOD":25}`
+   - `PROMO_CODES_JSON` = promo kodlar JSON xaritasi, masalan `{"YANGIKOD":75,"IKKINCHIKOD":25}` (chegirma 100% bo‘lmasin). Eski, ommaviy repo tarixida ko‘ringan promo-kodlarni qayta ishlatmang; yangilarini yarating.
    - `GOOGLE_SHEETS_WEBHOOK_URL` va `GOOGLE_SHEETS_WEBHOOK_SECRET` = Google Sheets jurnalini yoqsangiz, quyidagi bo‘limga qarang.
 8. Worker manzilini tekshiring: `https://YOUR-WORKER.workers.dev/api/health`. Javobda `"ok": true`, `"database": "connected"` chiqishi kerak. Boshqa flaglar credential bor-yo‘qligini bildiradi, qiymatlarni oshkor qilmaydi.
 

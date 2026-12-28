@@ -1,10 +1,11 @@
 (function(){
   const config=window.VIDEO_STUDIO_CONFIG||{};
   const base=String(config.API_BASE||"").replace(/\/$/,"");
-  function currentSession(){
-    return window.studioSupabase
-      ? window.studioSupabase.auth.getSession().then(({data})=>data.session)
-      : Promise.resolve(null);
+  async function currentSession(){
+    if(!window.studioSupabase)return null;
+    const {data,error}=await window.studioSupabase.auth.getSession();
+    if(error)throw error;
+    return data?.session||null;
   }
   async function request(path,options={}){
     if(!base) throw new Error("Server hali ulanmagan. Cloudflare Worker manzili kiritilishi kerak.");

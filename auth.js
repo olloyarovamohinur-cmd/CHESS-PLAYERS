@@ -35,9 +35,14 @@
  async function oauth(provider,button){
   await runButton(button,async()=>{
    message(provider==="google"?"Google orqali kirish ochilmoqda…":"GitHub orqali kirish ochilmoqda…");
+   // Never send production sign-in back to a local development server.
+   const currentHost=window.location.hostname;
+   const isLocalHost=currentHost==="localhost"||currentHost==="127.0.0.1"||currentHost==="0.0.0.0";
+   const productionReturnUrl="https://olloyarovamohinur-cmd.github.io/video-studio/";
+   const redirectTo=isLocalHost?productionReturnUrl:(window.location.origin+window.location.pathname);
    const {error}=await client.auth.signInWithOAuth({
     provider,
-    options:{redirectTo:window.location.origin+window.location.pathname}
+    options:{redirectTo}
    });
    if(error)throw error;
   });

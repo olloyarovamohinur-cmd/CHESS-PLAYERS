@@ -148,7 +148,7 @@ function scheduleSheetEvent(env, ctx, event, payload) {
 }
 async function activeGrant(db, userId, now = Date.now()) {
   return db.prepare(
-    "SELECT plan_id, MAX(expires_at) AS expires_at FROM plan_grants WHERE user_id = ? AND status = 'active' AND expires_at > ? GROUP BY user_id"
+    "SELECT plan_id, expires_at FROM plan_grants WHERE user_id = ? AND status = 'active' AND expires_at > ? ORDER BY expires_at DESC LIMIT 1"
   ).bind(userId, now).first();
 }
 async function createPaymeOrder(body, user, request, env) {

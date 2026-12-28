@@ -40,6 +40,7 @@
 
  <section id="plansScreen" class="screen" hidden>
   <div class="page-header"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>Choose your plan.</h1><p class="muted">Tarifni tanlang. Promo-kod barcha narxlarga qo‘llanadi.</p></div><button id="logoutButton" class="text-button" type="button">Log out</button></div>
+  <p id="accountMessage" class="message" aria-live="polite"></p>
   <div class="plans-grid" id="planCards"></div>
   <div class="card promo-card">
    <div><b>Have a promo code?</b><p class="muted">Instagram orqali olgan promo-kodingizni kiriting.</p></div>
@@ -73,7 +74,7 @@
      <label for="videoPrompt">Describe your video</label>
      <textarea id="videoPrompt" rows="7" maxlength="5000" placeholder="Describe the scene, camera movement, lighting and action..." required></textarea>
      <label for="referenceImage">Reference image (optional)</label>
-     <input id="referenceImage" type="file" accept="image/png,image/jpeg,image/webp">
+     <input id="referenceImage" type="file" accept="image/png,image/jpeg">
      <div class="two-fields"><div><label for="videoDuration">Duration</label><select id="videoDuration"><option value="5">5 seconds</option><option value="10">10 seconds</option></select></div><div><label for="videoRatio">Aspect ratio</label><select id="videoRatio"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select></div></div>
      <label for="videoMode">Quality mode</label><select id="videoMode"><option value="std">Standard</option><option value="pro">Professional</option></select>
      <button id="generateVideoButton" class="primary-button full" type="submit">Generate AI video <span>✦</span></button>

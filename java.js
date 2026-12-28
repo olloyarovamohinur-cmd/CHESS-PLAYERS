@@ -73,7 +73,7 @@
    const result=await StudioAPI.request("/api/promo/validate",{method:"POST",body:JSON.stringify({code})});
    if(result.valid!==true||!Number.isFinite(Number(result.discount_percent)))throw new Error("Promo-kod noto‘g‘ri yoki faol emas.");
    const percent=Number(result.discount_percent);
-   if(percent<0||percent>100)throw new Error("Promo-kod noto‘g‘ri.");
+   if(percent<0||percent>=100)throw new Error("Promo-kod noto‘g‘ri yoki chegirma chegaradan oshdi.");
    appliedPromo={code,percent};updatePlanPrices();
    msg("promoMessage","Promo-kod qabul qilindi — "+percent+"% chegirma barcha tariflarga qo‘llandi.","success");
   }catch(error){

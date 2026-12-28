@@ -1,5 +1,7 @@
 # VIDEO STUDIO — ULAB ISHGA TUSHIRISH
 
+> **Production holati:** Ushbu versiyani real pul va ommaviy foydalanuvchilar bilan ishga tushirmang. Hozirgi Worker video yaratish endpointida foydalanuvchining faol, to‘langan tarifi va uning tugash vaqtini server tomonida hali tekshirmaydi. Tarif huquqi va muddati uchun ishonchli server-side entitlement/billing yozuvlari qo‘shilib, Payme sinov muhitida to‘liq tekshirilmaguncha real to‘lovlarni yoqmang.
+
 Saytning front-end fayllari:
 - index.html — sahifalar va tugmalar
 - style.css — dizayn va mobil ko‘rinish

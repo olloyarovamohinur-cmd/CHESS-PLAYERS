@@ -2,52 +2,62 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Video Studio — Tariflar</title>
+<title>Video Studio</title>
 <style>
-:root{color-scheme:dark;--bg:#0d1020;--panel:#171b2d;--line:#303650;--muted:#aeb5cc;--accent:#b39aff;--accent2:#e5dcff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#292345 0%,var(--bg) 58%);color:#f7f6ff;font:16px/1.55 system-ui,Arial,sans-serif;min-height:100vh}
-main{max-width:1050px;margin:auto;padding:30px 18px 70px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px}
-.brand{font-size:14px;font-weight:800;letter-spacing:3px;color:var(--accent2)}.status{font-size:12px;color:var(--muted)}
-.hero{padding:42px 0 20px}h1{font-size:clamp(34px,6vw,58px);line-height:1.08;margin:8px 0 14px;letter-spacing:-1.5px}h2{margin:0 0 10px;font-size:23px}p{color:var(--muted);margin:8px 0 18px}.eyebrow{color:var(--accent);font-weight:800;letter-spacing:2px;font-size:12px;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:24px 0}.card{background:linear-gradient(150deg,#1b2035,#141829);border:1px solid var(--line);border-radius:18px;padding:21px;box-shadow:0 12px 32px #0002}
-.tariff{display:flex;flex-direction:column;min-height:220px}.tariff .period{font-size:20px;font-weight:750}.price{font-size:30px;font-weight:850;margin:10px 0 18px}.muted{color:var(--muted);font-size:13px}
-button{font:inherit;font-weight:750;border:0;border-radius:11px;padding:12px 17px;background:var(--accent);color:#171222;cursor:pointer}button:hover{filter:brightness(1.09)}button:disabled{opacity:.45;cursor:not-allowed}.primary{width:100%;margin-top:auto}.secondary{background:#30364d;color:#f4f1ff}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
-input,textarea,select{display:block;width:100%;background:#0f1425;color:#fff;border:1px solid #424963;border-radius:10px;padding:13px;font:inherit;margin:7px 0 13px}label{display:block;font-size:14px;color:#e4e2f2;margin-top:14px}
-.notice{border:1px solid #51466f;background:#241f38;color:#e8ddff;padding:14px 16px;border-radius:12px;font-size:14px}.ok{color:#9de4ba}.err{color:#ffaaaa}.total{font-size:32px;font-weight:850}.strike{text-decoration:line-through;color:#858ba2;font-size:16px;margin-right:8px}.discount{color:#9de4ba;font-weight:800}
-[hidden]{display:none!important}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0f1425;border-radius:12px;padding:14px;min-height:40px}
-a{color:var(--accent2)}canvas,video{width:100%;max-width:760px;border-radius:12px;margin:14px 0}#download{display:inline-block;margin:12px 0}.foot{font-size:12px;color:#858ba2;margin-top:35px}
-@media(max-width:600px){main{padding:20px 14px}.hero{padding-top:30px}.row{display:block}.row button{width:100%}.card{padding:17px}}
+:root{color-scheme:dark;--bg:#0c1020;--panel:#171d31;--line:#303a56;--muted:#aeb8d0;--accent:#b59bff;--accentText:#171126;--success:#9ce6b5}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2b244b 0%,var(--bg) 58%);color:#f7f6ff;font:16px/1.55 system-ui,Arial,sans-serif}
+main{max-width:1080px;margin:auto;padding:25px 18px 60px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px}.brand{font-weight:850;letter-spacing:3px;color:#e6ddff}.subtle{font-size:12px;color:var(--muted)}
+.hero{padding:38px 0 18px}.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:var(--accent)}h1{font-size:clamp(34px,6vw,58px);letter-spacing:-1.5px;line-height:1.08;margin:8px 0 12px}h2{margin:0 0 10px;font-size:23px}p{color:var(--muted);margin:8px 0 17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px;margin:22px 0}.card{background:linear-gradient(145deg,#1b2239,#141a2c);border:1px solid var(--line);border-radius:18px;padding:21px;box-shadow:0 12px 30px #0002}.tariff{min-height:220px;display:flex;flex-direction:column}.period{font-size:21px;font-weight:800}.price{font-size:30px;font-weight:900;margin:10px 0 16px}.muted{font-size:13px;color:var(--muted)}
+button{border:0;border-radius:11px;padding:12px 17px;background:var(--accent);color:var(--accentText);font:inherit;font-weight:800;cursor:pointer}button:hover{filter:brightness(1.08)}button:disabled{opacity:.45;cursor:not-allowed}.paybtn{width:100%;margin-top:auto}.secondary{background:#313b56;color:#f5f2ff}
+input,textarea,select{width:100%;display:block;background:#0e1527;color:white;border:1px solid #414d6b;border-radius:10px;padding:13px;font:inherit;margin:7px 0 13px}label{display:block;margin-top:13px;color:#e4e7f2;font-size:14px}
+.methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:15px 0}.method{border:1px solid #3d4865;background:#11182a;border-radius:12px;padding:13px;display:flex;gap:10px;align-items:center;min-height:62px}.method input{width:auto;margin:0;accent-color:#b59bff}.method strong{display:block;font-size:14px}.method small{display:block;color:var(--muted);font-size:11px}
+.notice{background:#25213a;border:1px solid #4c426b;color:#e9e2ff;padding:14px;border-radius:12px;font-size:13px}.success{color:var(--success)}.error{color:#ffb1b1}.row{display:flex;gap:12px;align-items:center}.row>*{flex:1}.summary{display:flex;justify-content:space-between;gap:15px;padding:8px 0;color:var(--muted)}.grand{border-top:1px solid var(--line);margin-top:10px;padding-top:14px}.grand strong{font-size:28px;color:white}
+#promoMessage,#paymentMessage{min-height:22px;font-size:13px}.promo{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}.promo .row{align-items:stretch}.promo input{margin:0}.promo button{white-space:nowrap}
+[hidden]{display:none!important}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0e1527;border-radius:12px;padding:14px;min-height:40px}canvas,video{width:100%;max-width:760px;border-radius:12px;margin:14px 0}a{color:#dfd2ff}.foot{font-size:12px;color:#7f8aa5;margin-top:32px}
+@media(max-width:580px){main{padding:17px 13px 40px}.hero{padding-top:28px}.row{display:block}.row button{width:100%;margin-top:8px}.card{padding:17px}.promo .row{display:grid;grid-template-columns:1fr auto}}
 </style>
 </head>
 <body><main>
-<header><div class="brand">VIDEO STUDIO</div><div class="status">TARIFLI A'ZO BO‘LISH</div></header>
+<header><div class="brand">VIDEO STUDIO</div><div class="subtle">TARIFLI VIDEO STUDIYASI</div></header>
 
 <section id="plansScreen">
- <div class="hero"><div class="eyebrow">AI video platforma</div><h1>O‘zingizning videongizni yarating.</h1><p>Davomiylikni tanlang. Promo-kod orqali chegirma oling. To‘lov tasdiqlanmaguncha video studiyasi yopiq turadi.</p></div>
- <h2>Tarifni tanlang</h2>
- <div class="grid" id="cards"></div>
- <div class="notice">Video yaratish bo‘limiga kirish uchun avval tarif xaridi va server tomonidan tasdiqlangan to‘lov talab qilinadi.</div>
+ <div class="hero"><div class="eyebrow">Video yaratish platformasi</div><h1>Keyingi videongizni shu yerdan boshlang.</h1><p>Tarifni tanlang va to‘lov oynasiga o‘ting. To‘lov tasdiqlanmaguncha studiyaga kirish ochilmaydi.</p></div>
+ <h2>Tariflar</h2><div class="grid" id="cards"></div>
+ <div class="notice">To‘lov va promo-kod server orqali tekshiriladi. Saytda promo-kodlar ro‘yxati ko‘rsatilmaydi.</div>
 </section>
 
 <section id="checkoutScreen" hidden>
- <div class="hero"><div class="eyebrow">Buyurtma va chegirma</div><h1>To‘lovni rasmiylashtirish</h1><p id="chosenPlan"></p></div>
+ <div class="hero"><div class="eyebrow">Xavfsiz buyurtma</div><h1>To‘lov oynasi</h1><p id="chosenPlan"></p></div>
  <div class="card">
-  <label for="promoCode">Promo-kod</label>
-  <div class="row"><input id="promoCode" autocomplete="off" placeholder="Promo-kodni kiriting"><button id="applyPromo" type="button">Qo‘llash</button></div>
-  <p id="promoMessage" aria-live="polite"></p>
-  <div class="card" style="margin-top:18px;background:#101528">
-   <div class="muted">Tarif narxi</div><div id="basePrice"></div>
-   <div class="muted" style="margin-top:12px">Chegirma</div><div id="discountValue" class="discount">0%</div>
-   <div class="muted" style="margin-top:12px">To‘lanadigan summa</div><div id="finalPrice" class="total"></div>
+  <h2>To‘lov usuli</h2>
+  <p class="muted">Mavjud kartalar ulangan to‘lov provayderiga bog‘liq. Karta ma’lumotlarini faqat provayderning xavfsiz sahifasida kiriting.</p>
+  <div class="methods" id="paymentMethods">
+   <label class="method"><input type="radio" name="payMethod" value="visa" checked><span><strong>VISA</strong><small>Debit va kredit</small></span></label>
+   <label class="method"><input type="radio" name="payMethod" value="mastercard"><span><strong>Mastercard</strong><small>Xalqaro karta</small></span></label>
+   <label class="method"><input type="radio" name="payMethod" value="humo"><span><strong>HUMO</strong><small>Mahalliy karta</small></span></label>
+   <label class="method"><input type="radio" name="payMethod" value="mir"><span><strong>MIR</strong><small>Provayder qo‘llasa</small></span></label>
+   <label class="method"><input type="radio" name="payMethod" value="russia"><span><strong>Rossiya kartalari</strong><small>Faqat qabul qilinsa</small></span></label>
+   <label class="method"><input type="radio" name="payMethod" value="other"><span><strong>Boshqa davlatlar</strong><small>Xalqaro / boshqa banklar</small></span></label>
   </div>
-  <div class="notice" style="margin-top:18px">To‘lov provayderi hali saytga ulanmagan. Promo-kod chegirmani hisoblaydi, ammo to‘lovni tasdiqlamaydi. Shu sababli hozircha video studiyasiga kirish ochilmaydi.</div>
-  <div class="row" style="margin-top:18px"><button id="payNow" type="button">To‘lovga o‘tish</button><button id="backToPlans" class="secondary" type="button">Tariflarga qaytish</button></div>
+  <div class="notice">Visa, Mastercard, Humo, MIR yoki Rossiyada chiqarilgan kartalar qabul qilinishi tanlangan bank-ekvayer va to‘lov provayderiga bog‘liq. Bu sahifa barcha kartalarga kafolat bermaydi.</div>
+  <div class="promo">
+   <label for="promoCode">Promo-kod</label>
+   <div class="row"><input id="promoCode" autocomplete="off" placeholder="Instagram promo-kodingiz"><button id="applyPromo" class="secondary" type="button">Tekshirish</button></div>
+   <p id="promoMessage" aria-live="polite"></p>
+  </div>
+  <div class="grand">
+   <div class="summary"><span>Tarif narxi</span><strong id="basePrice">—</strong></div>
+   <div class="summary"><span>Chegirma</span><strong id="discountValue">0%</strong></div>
+   <div class="summary"><span>To‘lov summasi</span><strong id="finalPrice">—</strong></div>
+  </div>
+  <div class="row" style="margin-top:20px"><button id="payNow" type="button">To‘lovni davom ettirish</button><button id="backToPlans" class="secondary" type="button">Ortga</button></div>
   <p id="paymentMessage" aria-live="polite"></p>
  </div>
 </section>
 
 <section id="studioScreen" hidden>
- <div class="hero"><div class="eyebrow">A'zolar uchun</div><h1>Video yaratish studiyasi</h1><p id="activePlan"></p></div>
+ <div class="hero"><div class="eyebrow">To‘lov tasdiqlandi</div><h1>Video studiyasi</h1><p id="activePlan"></p></div>
  <div class="card">
   <label>Namuna rasm<input id="reference" type="file" accept="image/*"></label>
   <label>Video tavsifi<textarea id="brief" rows="5" placeholder="Qanday video kerakligini yozing"></textarea></label>
@@ -58,8 +68,11 @@ a{color:var(--accent2)}canvas,video{width:100%;max-width:760px;border-radius:12p
   <div class="row"><button id="prepare" type="button">Prompt tayyorlash</button><button id="render" type="button">Rasmni videoga aylantirish</button></div>
   <canvas id="preview" hidden></canvas><video id="resultVideo" controls hidden></video><a id="download" hidden download="video-studio.webm">Videoni yuklab olish</a>
   <pre id="output"></pre><button id="copy" class="secondary" type="button" hidden>Promptni nusxalash</button>
-  <p class="muted">Eslatma: hozirgi mahalliy video funksiyasi rasmga kamera yaqinlashishini qo‘shadi. Bu Kling yoki Dreamina kabi generativ AI video modeli emas.</p>
+  <p class="muted">Mahalliy video funksiyasi rasmga kamera yaqinlashishi effektini qo‘shadi; bu generativ AI video modeli emas.</p>
  </div>
 </section>
-<p class="foot">VIDEO STUDIO · To‘lov tasdiqlanishi server orqali bajarilishi kerak.</p>
-</main><script src="./java.js"></script></body></html>
+<p class="foot">VIDEO STUDIO · Karta raqami, CVV yoki PIN ushbu sayt tomonidan so‘ralmaydi va saqlanmaydi.</p>
+</main>
+<script src="./config.js"></script>
+<script src="./java.js"></script>
+</body></html>

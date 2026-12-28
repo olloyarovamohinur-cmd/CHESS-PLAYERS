@@ -18,9 +18,19 @@
  function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
  async function pollTask(taskId,taskType){
   const maxWait=20*60*1000,start=Date.now();
+  let transientErrors=0;
   while(Date.now()-start<maxWait&&!cancelPoll){
    await wait(5000);
-   const status=await StudioAPI.request("/api/video/status?task_id="+encodeURIComponent(taskId)+"&task_type="+encodeURIComponent(taskType));
+   let status;
+   try{
+    status=await StudioAPI.request("/api/video/status?task_id="+encodeURIComponent(taskId)+"&task_type="+encodeURIComponent(taskType));
+    transientErrors=0;
+   }catch(error){
+    const retryable=!error.status||error.status===408||error.status===429||error.status>=500;
+    if(!retryable||++transientErrors>6)throw error;
+    progress(true,"Ulanish qayta tiklanmoqda","Kling serveri vaqtincha javob bermadi. Qayta urinilmoqda ("+transientErrors+"/6).");
+    continue;
+   }
    const data=status.data||status;
    const state=String(data.task_status||data.status||"").toLowerCase();
    const note=data.task_status_msg||"Video render qilinmoqda…";

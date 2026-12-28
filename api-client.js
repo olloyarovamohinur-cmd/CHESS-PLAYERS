@@ -13,13 +13,23 @@
     const headers=new Headers(options.headers||{});
     if(options.body && !(options.body instanceof FormData)) headers.set("Content-Type","application/json");
     if(session?.access_token) headers.set("Authorization","Bearer "+session.access_token);
-    const response=await fetch(base+path,{...options,headers});
+    let response;
+    try{
+      response=await fetch(base+path,{...options,headers});
+    }catch(error){
+      const networkError=new Error("Serverga ulanib bo‘lmadi. Internet yoki Cloudflare Worker holatini tekshiring.");
+      networkError.cause=error;throw networkError;
+    }
     const data=await response.json().catch(()=>({}));
-    if(!response.ok) throw new Error(data.error||data.message||"Server so‘rovni bajara olmadi ("+response.status+").");
+    if(!response.ok){
+      const requestError=new Error(data.error||data.message||"Server so‘rovni bajara olmadi ("+response.status+").");
+      requestError.status=response.status;throw requestError;
+    }
     return data;
   }
   async function fileToBase64(file){
     if(!file) return null;
+    if(!["image/png","image/jpeg"].includes(file.type)) throw new Error("Faqat PNG yoki JPG rasm yuklang.");
     if(file.size>10*1024*1024) throw new Error("Rasm 10 MB dan kichik bo‘lishi kerak.");
     const dataUrl=await new Promise((resolve,reject)=>{
       const reader=new FileReader();

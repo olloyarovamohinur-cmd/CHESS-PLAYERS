@@ -1,0 +1,11 @@
+name = "video-studio-api"
+main = "worker.js"
+compatibility_date = "2026-12-28"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "video-studio-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+ALLOWED_ORIGINS = "https://olloyarovamohinur-cmd.github.io"

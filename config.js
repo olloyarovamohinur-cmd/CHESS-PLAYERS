@@ -1,6 +1,6 @@
 // Public browser configuration only. Never put server secrets here.
 window.VIDEO_STUDIO_CONFIG = Object.freeze({
-  API_BASE: "", // Cloudflare Worker URL, e.g. https://video-studio-api.YOUR-SUBDOMAIN.workers.dev
-  SUPABASE_URL: "", // Supabase Project URL
-  SUPABASE_ANON_KEY: "" // Supabase anon/publishable key (never service_role)
+  API_BASE: "", // Cloudflare Worker URL
+  SUPABASE_URL: "https://lxpaojfhhtqgkkzaldrh.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_VrCGKvQlvQSV1KwWnTPinQ_PI4rlYt0" // publishable key
 });

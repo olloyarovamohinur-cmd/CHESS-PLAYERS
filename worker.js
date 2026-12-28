@@ -550,9 +550,15 @@ async function handle(request, env, ctx) {
     await db.prepare(
       "UPDATE video_tasks SET status=?,result_url=COALESCE(?,result_url),error_message=?,updated_at=? WHERE id=? AND user_id=?"
     ).bind(status, videoUrl, status === "failed" ? (data.task_status_msg || "Kling vazifasi bajarilmadi.") : null, Date.now(), task.id, user.id).run();
-    if (status === "failed") scheduleSheetEvent(env, ctx, "video_task_failed", {
+    if (status === "failed" && task.status !== "failed") scheduleSheetEvent(env, ctx, "video_task_failed", {
       user_id: user.id, task_id: taskId, error: data.task_status_msg || "Kling vazifasi bajarilmadi."
     });
+    if (["succeed", "success", "completed"].includes(status) && task.status !== status) {
+      scheduleSheetEvent(env, ctx, "video_task_succeeded", {
+        user_id: user.id, task_id: taskId, video_url: videoUrl,
+        completed_at: Date.now()
+      });
+    }
     return json({ data, video_url: videoUrl });
   }
 

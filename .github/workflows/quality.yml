@@ -1,24 +1,49 @@
-name: Quality checks
-
-on:
+name: "Video Studio quality checks"
+'on':
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  checks:
+  validate:
+    name: Static checks and D1 schema
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Check JavaScript, HTML references and backend guards
+          node-version: "22"
+
+      - name: Check frontend, Worker and integrations
         run: node scripts/check-site.mjs
-      - name: Validate D1 schema with SQLite
-        run: python3 -c "import sqlite3,pathlib; db=sqlite3.connect(':memory:'); db.executescript(pathlib.Path('schema.sql').read_text()); print('D1 schema: PASS')"
+
+      - name: Validate D1 schema
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import sqlite3
+
+          connection = sqlite3.connect(":memory:")
+          connection.executescript(pathlib.Path("schema.sql").read_text(encoding="utf-8"))
+          tables = {
+              row[0]
+              for row in connection.execute(
+                  "SELECT name FROM sqlite_master WHERE type='table'"
+              )
+          }
+          required = {"orders", "payme_transactions", "plan_grants", "video_tasks"}
+          missing = required - tables
+          if missing:
+              raise SystemExit("Missing D1 tables: " + ", ".join(sorted(missing)))
+          print("D1 schema: PASS")
+          PY

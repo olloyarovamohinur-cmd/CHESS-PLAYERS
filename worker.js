@@ -485,7 +485,7 @@ async function handle(request, env, ctx) {
       payload = {
         model_name: "kling-v2-6", image: rawBase64, prompt,
         negative_prompt: "blurry, flicker, distorted face, extra limbs, inconsistent subject, unstable motion, watermark, unwanted text",
-        duration, mode, sound: "off", aspect_ratio: ratio
+        duration, mode, sound: "off"
       };
     } else {
       endpoint = "/v1/videos/text2video";

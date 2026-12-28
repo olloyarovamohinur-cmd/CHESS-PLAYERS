@@ -16,6 +16,15 @@
   button.innerHTML=value?"<span class='button-spinner'></span> Generating…":"Generate AI video <span>✦</span>";
  }
  function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+ const referenceImageInput=$("referenceImage");
+ const ratioInput=$("videoRatio");
+ function syncRatioAvailability(){
+  const hasImage=Boolean(referenceImageInput.files&&referenceImageInput.files.length);
+  ratioInput.disabled=hasImage;
+  ratioInput.title=hasImage?"Rasmli video nisbati yuklangan rasmga moslanadi.":"";
+ }
+ referenceImageInput.addEventListener("change",syncRatioAvailability);
+ syncRatioAvailability();
  async function pollTask(taskId,taskType){
   const maxWait=20*60*1000,start=Date.now();
   let transientErrors=0;

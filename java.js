@@ -96,6 +96,9 @@
     const p=plans.find(x=>x.id===result.plan_id);
     $("activePlan").textContent=(p?p.name:"Tanlangan tarif")+" tarifi faol.";
     show("studioScreen");msg("paymentMessage","To‘lov muvaffaqiyatli tasdiqlandi.","success");
+   }else if(result.status==="cancelled"||result.status==="refunded"){
+    clearInterval(paymentPoll);paymentPoll=null;
+    msg("paymentMessage","To‘lov bekor qilingan yoki qaytarilgan. Yangi buyurtma yarating.","error");
    }
   }catch(error){/* transient network failure; the next poll retries */}
  }

@@ -142,6 +142,8 @@
  }
  $("logoutButton").addEventListener("click",logout);
  $("studioLogout").addEventListener("click",logout);
+ const extendPlanButton=$("extendPlanButton");
+ if(extendPlanButton)extendPlanButton.addEventListener("click",()=>show("plansScreen"));
  let checkedUserId=null,checkingUserId=null;
  document.addEventListener("studio:auth-change",async event=>{
   const session=event.detail?.session;

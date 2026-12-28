@@ -1,3 +1,6 @@
-// Public configuration. Never put promo codes or payment API keys here.
-// After deploying api-worker.js, paste its HTTPS URL below.
-window.VIDEO_STUDIO_API_BASE = "";
+// Public browser settings only. Never put private API keys in this file.
+window.VIDEO_STUDIO_CONFIG = Object.freeze({
+  API_BASE: "",                 // Cloudflare Worker HTTPS URL
+  SUPABASE_URL: "",             // Supabase project URL
+  SUPABASE_ANON_KEY: ""         // Supabase anon/publishable key (not service_role)
+});

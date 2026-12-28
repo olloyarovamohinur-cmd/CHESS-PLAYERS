@@ -33,7 +33,7 @@ input::placeholder,textarea::placeholder{color:#aaa7b7}
 .primary-button span{float:right;font-size:18px;line-height:1}.full{display:block;width:100%;margin-top:14px;padding:14px}
 .text-button{border:0;background:transparent;color:#7465d1;font-size:12px;font-weight:750;padding:10px}.text-button:hover{text-decoration:underline}
 .message{min-height:19px;margin:11px 0 0;font-size:12px;color:var(--muted);text-align:left}.message.success{color:var(--green)}.message.error{color:var(--red)}.small-print{font-size:10px;color:#aaa7b7;margin:14px 0 0;line-height:1.6}
-.page-header{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:42px 0 22px}.page-header h1{font-size:38px}.muted{color:var(--muted);font-size:13px;margin:8px 0}
+.page-header{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:42px 0 22px}.studio-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}.page-header h1{font-size:38px}.muted{color:var(--muted);font-size:13px;margin:8px 0}
 .plans-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .plan-card{padding:21px;min-height:210px;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
 .plan-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px #33225d12;border-color:#d7d0fa}

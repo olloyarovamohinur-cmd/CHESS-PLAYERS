@@ -1,5 +1,4 @@
-// Video Studio browser controller.
-// No promo-code list or payment secret is stored in this public file.
+// Video Studio browser controller. Promo secrets remain on the server.
 const $ = id => document.getElementById(id);
 const API_BASE = String(window.VIDEO_STUDIO_API_BASE || "").replace(/\/$/, "");
 const PLANS = [
@@ -22,14 +21,36 @@ function showScreen(screen) {
  window.scrollTo({top:0,behavior:"smooth"});
 }
 async function apiRequest(path, options={}) {
- if (!API_BASE) throw new Error("Server API hali ulanmagan. Promo-kod tekshiruvi va to‘lov uchun server manzili sozlanishi kerak.");
+ if (!API_BASE) throw new Error("Xizmat hozircha mavjud emas. Keyinroq urinib ko‘ring.");
  const response = await fetch(API_BASE + path, {
   ...options,
   headers:{"Content-Type":"application/json",...(options.headers||{})}
  });
  const data = await response.json().catch(()=>({}));
- if (!response.ok) throw new Error(data.error || "Server so‘rovni bajara olmadi ("+response.status+").");
+ if (!response.ok) throw new Error(data.error || "So‘rov bajarilmadi. Qayta urinib ko‘ring.");
  return data;
+}
+function discountedAmount(price) {
+ const percent = appliedPromo ? appliedPromo.percent : 0;
+ return Math.round(price * (100-percent) / 100);
+}
+function updatePlanPrices() {
+ document.querySelectorAll("[data-plan-id]").forEach(card=>{
+  const plan=PLANS.find(item=>item.id===card.dataset.planId);
+  if(!plan)return;
+  const price=card.querySelector(".price");
+  price.replaceChildren();
+  if(appliedPromo){
+   const old=document.createElement("span");
+   old.className="old-price";
+   old.textContent=money(plan.price);
+   const current=document.createElement("strong");
+   current.textContent=money(discountedAmount(plan.price));
+   price.append(old,current);
+  }else{
+   price.textContent=money(plan.price);
+  }
+ });
 }
 function renderPlans() {
  const container = $("cards");
@@ -37,6 +58,7 @@ function renderPlans() {
  PLANS.forEach(plan => {
   const card = document.createElement("article");
   card.className = "card tariff";
+  card.dataset.planId=plan.id;
   const name = document.createElement("div");
   name.className = "period";
   name.textContent = plan.name;
@@ -45,7 +67,6 @@ function renderPlans() {
   desc.textContent = "Video studiyasidan " + plan.name + " foydalanish";
   const price = document.createElement("div");
   price.className = "price";
-  price.textContent = money(plan.price);
   const pay = document.createElement("button");
   pay.className = "paybtn";
   pay.type = "button";
@@ -54,133 +75,118 @@ function renderPlans() {
   card.append(name,desc,price,pay);
   container.append(card);
  });
+ updatePlanPrices();
 }
 function openCheckout(plan) {
  selectedPlan = plan;
- appliedPromo = null;
  $("chosenPlan").textContent = plan.name + " tarifi uchun to‘lov.";
- $("promoCode").value = "";
- $("promoMessage").textContent = "";
- $("promoMessage").className = "";
+ $("basePrice").textContent = money(plan.price);
+ $("discountValue").textContent = (appliedPromo ? appliedPromo.percent : 0) + "%";
+ $("finalPrice").textContent = money(discountedAmount(plan.price));
  $("paymentMessage").textContent = "";
- updateAmount(plan.price,0);
+ $("paymentMessage").className = "";
  showScreen("checkout");
 }
-function updateAmount(base,percent) {
- const finalAmount = Math.round(base*(100-percent)/100);
- $("basePrice").textContent = money(base);
- $("discountValue").textContent = percent + "%";
- $("finalPrice").textContent = money(finalAmount);
-}
 async function validatePromo() {
- if (!selectedPlan) return;
- const code = $("promoCode").value.trim().toUpperCase();
- appliedPromo = null;
- if (!code) {
-  $("promoMessage").textContent = "Promo-kodni kiriting.";
-  $("promoMessage").className = "error";
-  updateAmount(selectedPlan.price,0);
+ const code=$("planPromoCode").value.trim().toUpperCase();
+ appliedPromo=null;
+ updatePlanPrices();
+ if(!code){
+  $("planPromoMessage").textContent="Promo-kodni kiriting.";
+  $("planPromoMessage").className="error";
   return;
  }
- $("applyPromo").disabled = true;
- $("promoMessage").textContent = "Promo-kod tekshirilmoqda…";
- $("promoMessage").className = "";
- try {
-  const result = await apiRequest("/api/promo/validate",{
-   method:"POST",body:JSON.stringify({code,plan_id:selectedPlan.id})
+ $("applyPlanPromo").disabled=true;
+ $("planPromoMessage").textContent="Promo-kod tekshirilmoqda…";
+ $("planPromoMessage").className="";
+ try{
+  const result=await apiRequest("/api/promo/validate",{
+   method:"POST",body:JSON.stringify({code})
   });
-  if (!result.valid || !Number.isFinite(Number(result.discount_percent))) throw new Error("Promo-kod yaroqsiz.");
-  const percent = Math.max(0,Math.min(100,Number(result.discount_percent)));
-  appliedPromo = {code,percent};
-  updateAmount(selectedPlan.price,percent);
-  $("promoMessage").textContent = "Promo-kod qabul qilindi. Chegirma: "+percent+"%.";
-  $("promoMessage").className = "success";
- } catch(error) {
-  appliedPromo = null;
-  updateAmount(selectedPlan.price,0);
-  $("promoMessage").textContent = error.message;
-  $("promoMessage").className = "error";
- } finally {
-  $("applyPromo").disabled = false;
+  if(result.valid!==true || !Number.isFinite(Number(result.discount_percent))){
+   throw new Error("Promo-kod noto‘g‘ri yoki muddati tugagan.");
+  }
+  const percent=Number(result.discount_percent);
+  if(percent<0 || percent>100)throw new Error("Promo-kod noto‘g‘ri.");
+  appliedPromo={code,percent};
+  updatePlanPrices();
+  $("planPromoMessage").textContent="Promo-kod qabul qilindi. Barcha tariflarga "+percent+"% chegirma qo‘llandi.";
+  $("planPromoMessage").className="success";
+ }catch(error){
+  appliedPromo=null;
+  updatePlanPrices();
+  $("planPromoMessage").textContent=error.message;
+  $("planPromoMessage").className="error";
+ }finally{
+  $("applyPlanPromo").disabled=false;
  }
 }
-$("applyPromo").addEventListener("click",validatePromo);
-$("promoCode").addEventListener("keydown",event=>{
+$("applyPlanPromo").addEventListener("click",validatePromo);
+$("planPromoCode").addEventListener("keydown",event=>{
  if(event.key==="Enter"){event.preventDefault();validatePromo();}
 });
-$("promoCode").addEventListener("input",()=>{
- const current=$("promoCode").value.trim().toUpperCase();
- if(appliedPromo && current!==appliedPromo.code) {
+$("planPromoCode").addEventListener("input",()=>{
+ if(appliedPromo && $("planPromoCode").value.trim().toUpperCase()!==appliedPromo.code){
   appliedPromo=null;
-  if(selectedPlan) updateAmount(selectedPlan.price,0);
-  $("promoMessage").textContent="Kod o‘zgardi. Chegirmani qo‘llash uchun qayta tekshiring.";
-  $("promoMessage").className="";
+  updatePlanPrices();
+  $("planPromoMessage").textContent="Kod o‘zgardi. Chegirmani qo‘llash uchun qayta tekshiring.";
+  $("planPromoMessage").className="";
  }
 });
 $("backToPlans").addEventListener("click",()=>showScreen("plans"));
 
 $("payNow").addEventListener("click",async()=>{
  if(!selectedPlan)return;
- const selectedMethod = document.querySelector('input[name="payMethod"]:checked');
- const method = selectedMethod ? selectedMethod.value : "visa";
- $("payNow").disabled = true;
- $("paymentMessage").textContent = "To‘lov provayderiga ulanish…";
- $("paymentMessage").className = "";
- try {
-  const result = await apiRequest("/api/checkout/create",{
+ const selectedMethod=document.querySelector('input[name="payMethod"]:checked');
+ const method=selectedMethod?selectedMethod.value:"visa";
+ $("payNow").disabled=true;
+ $("paymentMessage").textContent="To‘lovga ulanmoqda…";
+ $("paymentMessage").className="";
+ try{
+  const result=await apiRequest("/api/checkout/create",{
    method:"POST",
    body:JSON.stringify({
     plan_id:selectedPlan.id,
-    promo_code:appliedPromo ? appliedPromo.code : null,
+    promo_code:appliedPromo?appliedPromo.code:null,
     payment_method:method,
     success_url:window.location.origin+window.location.pathname+"?payment_return=1",
     cancel_url:window.location.href
    })
   });
-  if(!result.checkout_url)throw new Error("Provayder xavfsiz to‘lov havolasini qaytarmadi.");
-  const target = new URL(result.checkout_url);
-  if(target.protocol!=="https:")throw new Error("To‘lov havolasi HTTPS bo‘lishi shart.");
+  if(!result.checkout_url)throw new Error("To‘lov sahifasi hozircha mavjud emas.");
+  const target=new URL(result.checkout_url);
+  if(target.protocol!=="https:")throw new Error("To‘lov havolasi xavfsiz emas.");
   window.location.assign(target.href);
- } catch(error) {
+ }catch(error){
   $("paymentMessage").textContent=error.message;
   $("paymentMessage").className="error";
   $("payNow").disabled=false;
  }
 });
-
-async function verifyReturnedPayment() {
- const params = new URLSearchParams(window.location.search);
- const sessionId = params.get("session_id");
- const returned = params.get("payment_return")==="1";
- if(!returned)return;
- if(!sessionId) {
-  $("paymentMessage").textContent="To‘lov sessiyasi topilmadi. To‘lov holatini provayderdan tekshirish kerak.";
-  $("paymentMessage").className="error";
+async function verifyReturnedPayment(){
+ const params=new URLSearchParams(window.location.search);
+ const sessionId=params.get("session_id");
+ if(params.get("payment_return")!=="1")return;
+ if(!sessionId){
   showScreen("plans");
   return;
  }
  showScreen("checkout");
- $("chosenPlan").textContent="To‘lov holati tekshirilmoqda…";
- try {
-  const status = await apiRequest("/api/payment/status?session_id="+encodeURIComponent(sessionId),{method:"GET"});
-  if(status.paid===true && status.plan_id) {
-   const plan = PLANS.find(item=>item.id===status.plan_id);
-   if(!plan)throw new Error("To‘lov tasdiqlandi, lekin tarif ma’lumoti topilmadi.");
-   $("activePlan").textContent=plan.name+" tarifi — to‘lov server tomonidan tasdiqlandi.";
-   showScreen("studio");
-   history.replaceState({},document.title,window.location.pathname);
-  } else {
-   throw new Error("To‘lov hali tasdiqlanmadi. Tasdiq bo‘lmaguncha studiya yopiq.");
-  }
- } catch(error) {
-  $("chosenPlan").textContent="To‘lov tasdiqlanmadi.";
+ $("chosenPlan").textContent="To‘lov tekshirilmoqda…";
+ try{
+  const status=await apiRequest("/api/payment/status?session_id="+encodeURIComponent(sessionId),{method:"GET"});
+  const plan=PLANS.find(item=>item.id===status.plan_id);
+  if(status.paid!==true || !plan)throw new Error("To‘lov tasdiqlanmadi.");
+  $("activePlan").textContent=plan.name+" tarifi faollashtirildi.";
+  showScreen("studio");
+  history.replaceState({},document.title,window.location.pathname);
+ }catch(error){
   $("paymentMessage").textContent=error.message;
   $("paymentMessage").className="error";
   showScreen("checkout");
  }
 }
-
-function preparePrompt() {
+function preparePrompt(){
  const brief=$("brief").value.trim();
  if(!brief){$("output").textContent="Avval video tavsifini yozing.";return;}
  try{
@@ -190,18 +196,17 @@ function preparePrompt() {
     $("output").textContent=data.ok?data.output:data.error;
     $("copy").hidden=!data.ok;
    };
-   promptWorker.onerror=()=>{$("output").textContent="Worker yuklanmadi. HTTPS orqali oching.";};
+   promptWorker.onerror=()=>{$("output").textContent="Prompt yaratishda xatolik yuz berdi."};
   }
   $("output").textContent="Prompt tayyorlanmoqda…";
   promptWorker.postMessage({brief,style:$("style").value,camera:$("camera").value,ratio:$("ratio").value,duration:$("duration").value});
- }catch(error){$("output").textContent="Worker ishga tushmadi: "+error.message;}
+ }catch(error){$("output").textContent="Prompt yaratilmadi.";}
 }
 $("prepare").addEventListener("click",preparePrompt);
 $("copy").addEventListener("click",async()=>{
  try{await navigator.clipboard.writeText($("output").textContent);$("copy").textContent="Nusxalandi";}
  catch(error){$("copy").textContent="Matnni belgilang va nusxalang";}
 });
-
 $("render").addEventListener("click",async()=>{
  const file=$("reference").files[0],out=$("output");
  if(videoBusy)return;
@@ -227,7 +232,7 @@ $("render").addEventListener("click",async()=>{
   draw(0);stream=canvas.captureStream(30);
   const recorder=new MediaRecorder(stream,{mimeType:mime}),chunks=[];
   recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
-  const finished=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error("Video yozishda xatolik."));});
+  const finished=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error("Video yozilmadi."));});
   recorder.start();out.textContent="Video tayyorlanmoqda… "+seconds+" soniya.";
   await new Promise(resolve=>{
    const start=performance.now();
@@ -239,11 +244,10 @@ $("render").addEventListener("click",async()=>{
   lastVideoUrl=URL.createObjectURL(new Blob(chunks,{type:"video/webm"}));
   $("resultVideo").src=lastVideoUrl;$("resultVideo").hidden=false;
   $("download").href=lastVideoUrl;$("download").hidden=false;
-  out.textContent="Video tayyor. Bu rasmga sekin kamera yaqinlashishi qo‘shilgan WebM video.";
- }catch(error){out.textContent="Video yaratilmadi: "+error.message;}
+  out.textContent="Video tayyor. Bu rasmga kamera yaqinlashishi effektini qo‘shgan WebM video.";
+ }catch(error){out.textContent="Video yaratilmadi.";}
  finally{URL.revokeObjectURL(imageUrl);if(stream)stream.getTracks().forEach(track=>track.stop());videoBusy=false;$("render").disabled=false;}
 });
-
 renderPlans();
 showScreen("plans");
 verifyReturnedPayment();

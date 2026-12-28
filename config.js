@@ -1,8 +1,6 @@
-// Browser-safe settings only.
-// API_BASE: your deployed Cloudflare Worker URL.
-// Supabase anon/publishable key is intended for browser use; never put service_role here.
+// Public browser configuration only. Never put server secrets here.
 window.VIDEO_STUDIO_CONFIG = Object.freeze({
-  API_BASE: "",
-  SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: ""
+  API_BASE: "", // Cloudflare Worker URL, e.g. https://video-studio-api.YOUR-SUBDOMAIN.workers.dev
+  SUPABASE_URL: "", // Supabase Project URL
+  SUPABASE_ANON_KEY: "" // Supabase anon/publishable key (never service_role)
 });

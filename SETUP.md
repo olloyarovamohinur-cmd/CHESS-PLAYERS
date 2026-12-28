@@ -12,7 +12,7 @@ Bu loyiha GitHub Pages (frontend), Supabase (akkaunt), Cloudflare Worker + D1 (s
 2. Project Settings → API bo‘limidan **Project URL** va **anon/publishable key** ni oling.
 3. Project URL va anon/publishable key ni keyin `config.js` faylining tegishli bo‘sh joylariga qo‘ying. `service_role` kalitini hech qachon brauzerga yoki `config.js` ga qo‘ymang.
 4. Authentication → URL Configuration:
-   - Site URL: `https://olloyarovamohinur-cmd.github.io/CHESS-PLAYERS/`
+   - Site URL: `https://olloyarovamohinur-cmd.github.io/video-studio/`
    - Redirect URLs ichiga ham aynan shu URL ni qo‘shing.
 5. Authentication → Providers → Google ni yoqing.
 6. Google Cloud Console: https://console.cloud.google.com/ ga kiring, OAuth consent screen sozlang, so‘ng OAuth Client ID → Web application yarating:
@@ -21,7 +21,7 @@ Bu loyiha GitHub Pages (frontend), Supabase (akkaunt), Cloudflare Worker + D1 (s
    - Client ID va Client Secret’ni Supabase → Authentication → Providers → Google ga kiriting.
    - Google OAuth consent screen “Testing” rejimida bo‘lsa, sinov foydalanuvchilarini qo‘shing.
 7. GitHub login kerak bo‘lsa: https://github.com/settings/developers da OAuth App yarating:
-   - Homepage URL: `https://olloyarovamohinur-cmd.github.io/CHESS-PLAYERS/`
+   - Homepage URL: `https://olloyarovamohinur-cmd.github.io/video-studio/`
    - Authorization callback URL: Supabase GitHub provider oynasida ko‘rsatilgan Callback URL.
    - Client ID/Secret’ni Supabase → Authentication → Providers → GitHub ga kiriting.
 8. Email OTP uchun Authentication → Email Templates dagi xat matnida `{{ .Token }}` ishlatilganini tekshiring. Ishlab chiqarishda o‘zingizning SMTP provayderingizni ulang; standart email yuborish kvotasi cheklangan bo‘lishi mumkin.

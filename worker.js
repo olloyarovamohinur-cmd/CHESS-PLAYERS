@@ -374,6 +374,12 @@ async function paymeCallback(request, env, ctx) {
     return rpcReply(rpcError(id, -32400, e.message || "Internal server error"));
   }
 }
+async function refundVideo(db, id, userId) {
+  await db.batch([
+    db.prepare("UPDATE credit_wallets SET balance=balance+COALESCE((SELECT credits_charged FROM video_tasks WHERE id=? AND user_id=?),0),updated_at=? WHERE user_id=?").bind(id,userId,Date.now(),userId),
+    db.prepare("UPDATE video_tasks SET credits_charged=0 WHERE id=? AND user_id=?").bind(id,userId)
+  ]);
+}
 async function handle(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -410,6 +416,32 @@ async function handle(request, env, ctx) {
       provider: String(body.provider || user.app_metadata?.provider || "unknown")
     });
     return json({ ok: true });
+  }
+
+  if (path === "/api/credits/status" && request.method === "GET") {
+    const user = await userFromRequest(request, env);
+    if (!user) return apiError("Avval akkauntga kiring.", 401);
+    const grant = await db.prepare("INSERT OR IGNORE INTO credit_wallets (user_id,balance,updated_at) VALUES (?,180,?)").bind(user.id,Date.now()).run();
+    const wallet = await db.prepare("SELECT balance FROM credit_wallets WHERE user_id=?").bind(user.id).first();
+    return json({balance:Number(wallet.balance), welcome_granted:Boolean(grant.meta?.changes)});
+  }
+
+  if (path === "/api/promo/redeem" && request.method === "POST") {
+    const user = await userFromRequest(request, env);
+    if (!user) return apiError("Avval akkauntga kiring.", 401);
+    const body = await request.json().catch(() => ({}));
+    const code = String(body.code || "").trim().toUpperCase();
+    if (!code || code.length > 64) return apiError("Promo-kod noto‘g‘ri.");
+    const id = crypto.randomUUID(), now = Date.now();
+    await db.prepare("INSERT OR IGNORE INTO credit_wallets (user_id,balance,updated_at) VALUES (?,180,?)").bind(user.id,now).run();
+    const results = await db.batch([
+      db.prepare("INSERT INTO credit_ledger (id,user_id,delta,reason,reference,created_at) SELECT ?,?,credits,'promo',code,? FROM promo_codes WHERE code=? AND active=1 AND redeemed_by IS NULL").bind(id,user.id,now,code),
+      db.prepare("UPDATE credit_wallets SET balance=balance+(SELECT delta FROM credit_ledger WHERE id=?),updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM credit_ledger WHERE id=?)").bind(id,now,user.id,id),
+      db.prepare("UPDATE promo_codes SET redeemed_by=?,redeemed_at=?,active=0 WHERE code=? AND EXISTS(SELECT 1 FROM credit_ledger WHERE id=?)").bind(user.id,now,code,id)
+    ]);
+    if (!results[0].meta?.changes) return apiError("Promo-kod noto‘g‘ri yoki ishlatilgan.");
+    const entry = await db.prepare("SELECT delta FROM credit_ledger WHERE id=?").bind(id).first();
+    return json({credits:Number(entry.delta),message:"Kreditlar hisobingizga qo‘shildi!"});
   }
 
   if (path === "/api/promo/validate" && request.method === "POST") {
@@ -465,8 +497,6 @@ async function handle(request, env, ctx) {
   if (path === "/api/video/create" && request.method === "POST") {
     const user = await userFromRequest(request, env);
     if (!user) return apiError("Video yaratishdan oldin akkauntga kiring.", 401);
-    const grant = await activeGrant(db, user.id);
-    if (!grant) return apiError("Faol tarif topilmadi. Avval tarif sotib oling.", 403);
 
     const body = await request.json().catch(() => ({}));
     const prompt = String(body.prompt || "").trim();
@@ -501,12 +531,16 @@ async function handle(request, env, ctx) {
       };
     }
 
+    const cost = (duration === "10" ? 120 : 60) * (mode === "pro" ? 2 : 1);
+    await db.prepare("INSERT OR IGNORE INTO credit_wallets (user_id,balance,updated_at) VALUES (?,180,?)").bind(user.id,Date.now()).run();
+    const debit = await db.prepare("UPDATE credit_wallets SET balance=balance-?,updated_at=? WHERE user_id=? AND balance>=?").bind(cost,Date.now(),user.id,cost).run();
+    if (!debit.meta?.changes) return apiError("Kreditlaringiz yetarli emas.", 402);
     const localId = crypto.randomUUID();
     const externalTaskId = crypto.randomUUID();
     const now = Date.now();
     await db.prepare(
-      "INSERT INTO video_tasks (id,user_id,external_task_id,task_type,status,prompt,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)"
-    ).bind(localId, user.id, externalTaskId, taskType, "submitting", prompt, now, now).run();
+      "INSERT INTO video_tasks (id,user_id,external_task_id,task_type,status,prompt,credits_charged,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)"
+    ).bind(localId, user.id, externalTaskId, taskType, "submitting", prompt, cost, now, now).run();
 
     try {
       payload.external_task_id = externalTaskId;
@@ -518,13 +552,14 @@ async function handle(request, env, ctx) {
         "UPDATE video_tasks SET kling_task_id=?,status=?,updated_at=? WHERE id=? AND user_id=?"
       ).bind(taskId, data.task_status || data.status || "submitted", Date.now(), localId, user.id).run();
       scheduleSheetEvent(env, ctx, "video_task_created", {
-        user_id: user.id, task_id: taskId, prompt, plan_id: grant.plan_id
+        user_id: user.id, task_id: taskId, prompt, credits: cost
       });
       return json({ task_id: taskId, task_type: taskType, task_status: data.task_status || data.status || "submitted" });
     } catch (e) {
       await db.prepare(
         "UPDATE video_tasks SET status='failed',error_message=?,updated_at=? WHERE id=? AND user_id=?"
       ).bind(String(e.message || "Kling xatosi").slice(0, 500), Date.now(), localId, user.id).run();
+      await refundVideo(db, localId, user.id);
       scheduleSheetEvent(env, ctx, "video_task_failed", {
         user_id: user.id, task_id: externalTaskId, error: String(e.message || "Kling xatosi")
       });
@@ -554,6 +589,7 @@ async function handle(request, env, ctx) {
     await db.prepare(
       "UPDATE video_tasks SET status=?,result_url=COALESCE(?,result_url),error_message=?,updated_at=? WHERE id=? AND user_id=?"
     ).bind(status, videoUrl, status === "failed" ? (data.task_status_msg || "Kling vazifasi bajarilmadi.") : null, Date.now(), task.id, user.id).run();
+    if (status === "failed") await refundVideo(db, task.id, user.id);
     if (status === "failed" && task.status !== "failed") scheduleSheetEvent(env, ctx, "video_task_failed", {
       user_id: user.id, task_id: taskId, error: data.task_status_msg || "Kling vazifasi bajarilmadi."
     });

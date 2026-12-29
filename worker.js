@@ -426,6 +426,24 @@ async function handle(request, env, ctx) {
     return json({balance:Number(wallet.balance), welcome_granted:Boolean(grant.meta?.changes)});
   }
 
+  if (path === "/api/promo/redeem" && request.method === "POST") {
+    const user = await userFromRequest(request, env);
+    if (!user) return apiError("Avval akkauntga kiring.", 401);
+    const body = await request.json().catch(() => ({}));
+    const code = String(body.code || "").trim().toUpperCase();
+    if (!code || code.length > 64) return apiError("Promo-kod noto‘g‘ri.");
+    const id = crypto.randomUUID(), now = Date.now();
+    await db.prepare("INSERT OR IGNORE INTO credit_wallets (user_id,balance,updated_at) VALUES (?,180,?)").bind(user.id,now).run();
+    const results = await db.batch([
+      db.prepare("INSERT INTO credit_ledger (id,user_id,delta,reason,reference,created_at) SELECT ?,?,credits,'promo',code,? FROM promo_codes WHERE code=? AND active=1 AND redeemed_by IS NULL").bind(id,user.id,now,code),
+      db.prepare("UPDATE credit_wallets SET balance=balance+(SELECT delta FROM credit_ledger WHERE id=?),updated_at=? WHERE user_id=? AND EXISTS(SELECT 1 FROM credit_ledger WHERE id=?)").bind(id,now,user.id,id),
+      db.prepare("UPDATE promo_codes SET redeemed_by=?,redeemed_at=?,active=0 WHERE code=? AND EXISTS(SELECT 1 FROM credit_ledger WHERE id=?)").bind(user.id,now,code,id)
+    ]);
+    if (!results[0].meta?.changes) return apiError("Promo-kod noto‘g‘ri yoki ishlatilgan.");
+    const entry = await db.prepare("SELECT delta FROM credit_ledger WHERE id=?").bind(id).first();
+    return json({credits:Number(entry.delta),message:"Kreditlar hisobingizga qo‘shildi!"});
+  }
+
   if (path === "/api/promo/validate" && request.method === "POST") {
     const user = await userFromRequest(request, env);
     if (!user) return apiError("Avval akkauntga kiring.", 401);

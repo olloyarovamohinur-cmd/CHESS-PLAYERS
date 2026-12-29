@@ -1,0 +1,7 @@
+(function(){
+const section=document.createElement("section");section.className="card";section.style.marginTop="20px";section.innerHTML='<h2>Video Collection</h2><p class="muted">Shu qurilmada yaratilgan videolar havolalari.</p><div id="collectionList"></div>';document.getElementById("studioScreen").appendChild(section);
+const list=section.querySelector("#collectionList"),video=document.getElementById("generatedVideo");
+function read(){try{return JSON.parse(localStorage.getItem("vcp_collection")||"[]")}catch{return []}}
+function render(){list.replaceChildren();const items=read();if(!items.length){list.textContent="Hozircha video yo‘q.";return;}items.forEach((item,i)=>{const row=document.createElement("p"),a=document.createElement("a");a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Video "+(i+1)+" — "+item.date;row.appendChild(a);list.appendChild(row);});}
+new MutationObserver(()=>{const url=video.getAttribute("src");if(!url||!/^https:\/\//i.test(url))return;const items=read();if(!items.some(x=>x.url===url)){items.unshift({url,date:new Date().toLocaleDateString("uz-UZ")});try{localStorage.setItem("vcp_collection",JSON.stringify(items.slice(0,100)))}catch{}render();}}).observe(video,{attributes:true,attributeFilter:["src"]});render();
+})();

@@ -16,6 +16,13 @@
     let response;
     try{
       response=await fetch(base+path,{...options,headers});
+      if(response.status===401 && session && window.studioSupabase){
+        const {data,error}=await window.studioSupabase.auth.refreshSession();
+        if(!error && data.session?.access_token){
+          headers.set("Authorization","Bearer "+data.session.access_token);
+          response=await fetch(base+path,{...options,headers});
+        }
+      }
     }catch(error){
       const networkError=new Error("Serverga ulanib bo‘lmadi. Internet yoki Cloudflare Worker holatini tekshiring.");
       networkError.cause=error;throw networkError;
